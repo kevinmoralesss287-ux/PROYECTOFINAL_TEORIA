@@ -1,0 +1,98 @@
+================================================================================
+SIMULADOR DE AUTÓMATA DE PILA (PDA) - PALÍNDROMOS DE LONGITUD PAR EN {a, b}
+PROYECTO FINAL - TEORÍA DE LA COMPUTACIÓN (UADY)
+================================================================================
+
+1. DESCRIPCIÓN DEL PROYECTO
+--------------------------------------------------------------------------------
+Este proyecto implementa la simulación completa del Autómata de Pila (Pushdown 
+Automaton - PDA) no determinista para el reconocimiento del lenguaje formal:
+    L = { w w^R | w ∈ {a, b}* }
+correspondiente a todas las palabras que son palíndromos con una cantidad PAR 
+de símbolos sobre el alfabeto Σ = {a, b}.
+
+Definición formal del Autómata M = (Q, Σ, Γ, δ, s, Z0, F):
+- Estados: Q = {s, f}
+- Alfabeto de entrada: Σ = {a, b}
+- Alfabeto de pila: Γ = {a, b}
+- Estado inicial: s
+- Estados de aceptación: F = {f}
+- Transiciones δ:
+    * En el estado s:
+        δ(s, a, ε) = {(s, a)}   [Lee 'a', apila 'a']
+        δ(s, b, ε) = {(s, b)}   [Lee 'b', apila 'b']
+        δ(s, ε, ε) = {(f, ε)}   [Punto medio: transición espontánea a 'f']
+    * En el estado f:
+        δ(f, a, a) = {(f, ε)}   [Lee 'a', tope es 'a', desapila 'a']
+        δ(f, b, b) = {(f, ε)}   [Lee 'b', tope es 'b', desapila 'b']
+
+Criterio de aceptación:
+El autómata acepta la cadena si, tras consumir toda la entrada, el estado 
+actual es 'f' y la pila queda vacía (ε).
+
+
+2. ARCHIVO TOTALMENTE EJECUTABLE (SIN INSTALACIONES PREVIAS)
+--------------------------------------------------------------------------------
+El archivo ejecutable se encuentra en la raíz de este proyecto:
+    SimuladorAutomataPila.exe
+
+Características del ejecutable:
+- Compilado nativamente para Windows mediante C# y .NET Framework estándar.
+- Es 100% autónomo y "TOTALMENTE EJECUTABLE": No requiere instalar ningún
+  lenguaje de programación, ni Python, ni Node, ni paquetes externos.
+- Compatible con Windows 7, 8, 10 y 11.
+- Para ejecutarlo, simplemente haga DOBLE CLIC sobre "SimuladorAutomataPila.exe".
+
+
+3. CARACTERÍSTICAS Y ELEMENTOS DE LA PANTALLA
+--------------------------------------------------------------------------------
+Cumpliendo con los incisos a), b), c) y d) de la especificación:
+
+a) Diagrama y Organización:
+   - Diagrama del autómata con los estados 's', 'f', sus bucles superiores y la
+     transición central ε/ε/ε, fiel al diagrama proporcionado.
+   - Resaltado visual en tiempo real del estado activo y la transición actual.
+   - Representación gráfica de la Pila en memoria con puntero al TOPE.
+   - Área de entrada para teclear cadenas y botones de inserción rápida ('a', 'b', 'ε').
+   - Menú desplegable con ejemplos precargados (válidos, impares, no palíndromos).
+
+b) Tabla Dinámica:
+   - Columnas solicitadas: "Estado", "Por leer" y "Pila", además de "Paso",
+     "Transición" y "Acción / Descripción".
+   - Desplazamiento y selección automática conforme avanza la simulación.
+
+c) Mensajes de Resultado:
+   - Al finalizar, despliega de forma prominente:
+     * "CADENA ACEPTADA" (en verde)
+     * "CADENA RECHAZADA" (en rojo)
+   - Acompañado de una explicación teórica detallada del motivo de aceptación
+     o rechazo (longitud impar, discrepancia entre entrada y pila, etc.).
+
+d) Interacción y Controles:
+   - "▶ Iniciar Simulación": Ejecución automática con velocidad configurable.
+   - "⏭ Paso a Paso (Enter)": Permite avanzar la simulación paso por paso.
+   - "<Enter>": Avanza al siguiente paso o inicia la simulación.
+   - "Nueva Cadena": Permite evaluar otra cadena en cualquier momento.
+   - "❌ Salir (X)": Cierra el simulador de forma segura (también con la tecla 'X' o 'Esc').
+
+
+4. CÓDIGO FUENTE Y COMPILACIÓN
+--------------------------------------------------------------------------------
+La carpeta "src/" contiene el código fuente completo:
+- src/AutomataSimulator.cs : Motor de validación formal y generación de trazas.
+- src/AutomatonRenderer.cs : Motor gráfico GDI+ del diagrama y pila.
+- src/MainForm.cs          : Interfaz gráfica de usuario y controladores de eventos.
+- src/Program.cs           : Punto de entrada de la aplicación.
+
+Si desea recompilar el ejecutable desde la consola de Windows:
+1. Abra la terminal en esta carpeta.
+2. Ejecute el script:
+       build.bat
+   El script utilizará el compilador csc.exe presente en cualquier instalación
+   de Windows y generará nuevamente "SimuladorAutomataPila.exe".
+
+
+5. INTEGRANTES DEL EQUIPO
+--------------------------------------------------------------------------------
+Consulte el archivo "INTEGRANTES.txt" incluido en este paquete.
+================================================================================
