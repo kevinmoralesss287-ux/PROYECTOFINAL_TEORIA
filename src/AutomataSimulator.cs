@@ -63,10 +63,10 @@ namespace AutomataPilaPalindromos
         public static SimulationResult Simulate(string rawInput)
         {
             SimulationResult result = new SimulationResult();
-            string input = (rawInput ?? "").Trim();
+            string input = rawInput ?? "";
 
-            // Support lambda/epsilon character as empty string
-            if (input == "ε" || input == "λ" || input == "E" || input == "e" && input.Length == 1 && rawInput != "e")
+            // Support lambda/epsilon character or empty string as empty input
+            if (input == "" || input == "ε" || input == "λ" || input == "E" || input == "e" && input.Length == 1 && rawInput != "e")
             {
                 input = "";
             }
