@@ -6,69 +6,64 @@ namespace AutomataPilaPalindromos
 {
     public class AutomatonRenderer
     {
-        // Ultra-Luxury Bioluminescent Palette (inspired by MEDICATION_DEMO_V1)
-        private static readonly Color ColorBg = Color.FromArgb(3, 7, 18);             // #030712
-        private static readonly Color ColorHeaderBg = Color.FromArgb(7, 15, 30);      // #070f1e
-        private static readonly Color ColorCardBorder = Color.FromArgb(32, 68, 102);  // rgba(56,189,248,0.22)
-        private static readonly Color ColorGridLine = Color.FromArgb(12, 56, 189, 248);
+        // =====================================================================
+        // PALETA "VICE CITY NEON SUNSET" (GTA VI AESTHETIC)
+        // =====================================================================
+        public static readonly Color BgMidnight = Color.FromArgb(9, 4, 24);         // #090418
+        public static readonly Color BgDeepPurple = Color.FromArgb(26, 11, 46);     // #1A0B2E
+        public static readonly Color BgDarkMagenta = Color.FromArgb(45, 15, 65);    // #2D0F41
+        public static readonly Color PanelGlassDark = Color.FromArgb(204, 18, 10, 36); // #CC120A24
+        public static readonly Color RadarGridLine = Color.FromArgb(95, 30, 17, 58);   // #1E113A
 
-        // State Colors: s = Cyan/Indigo, f = Emerald/Teal
-        private static readonly Color ColorCyanBright = Color.FromArgb(0, 242, 254);  // #00f2fe
-        private static readonly Color ColorCyan = Color.FromArgb(56, 189, 248);       // #38bdf8
-        private static readonly Color ColorEmerald = Color.FromArgb(52, 211, 153);    // #34d399
-        private static readonly Color ColorTeal = Color.FromArgb(45, 212, 191);       // #2dd4bf
-        private static readonly Color ColorPurple = Color.FromArgb(192, 132, 252);    // #c084fc
-        private static readonly Color ColorIndigo = Color.FromArgb(99, 102, 241);     // #6366f1
-        private static readonly Color ColorAmber = Color.FromArgb(251, 191, 36);      // #fbbf24
-        private static readonly Color ColorRose = Color.FromArgb(251, 113, 133);      // #fb7185
+        public static readonly Color VicePink = Color.FromArgb(255, 42, 133);       // #FF2A85
+        public static readonly Color ViceOrange = Color.FromArgb(255, 107, 0);      // #FF6B00
+        public static readonly Color ElectricCyan = Color.FromArgb(0, 240, 255);    // #00F0FF
+        public static readonly Color SunsetGold = Color.FromArgb(255, 174, 0);      // #FFAE00
+        public static readonly Color NeonMint = Color.FromArgb(0, 255, 157);        // #00FF9D
+        public static readonly Color CrimsonNeon = Color.FromArgb(255, 30, 86);     // #FF1E56
 
-        private static void DrawMultiColorAuroraBackdrop(Graphics g, Rectangle bounds)
+        private static void DrawViceCityBackdrop(Graphics g, Rectangle bounds)
         {
-            using (SolidBrush bgBrush = new SolidBrush(ColorBg))
+            if (bounds.Width <= 0 || bounds.Height <= 0) return;
+
+            // Diagonal / vertical sunset gradient
+            using (LinearGradientBrush bgBrush = new LinearGradientBrush(
+                bounds, BgMidnight, BgDarkMagenta, 115f))
             {
+                ColorBlend cb = new ColorBlend();
+                cb.Positions = new float[] { 0f, 0.55f, 1f };
+                cb.Colors = new Color[] { BgMidnight, BgDeepPurple, BgDarkMagenta };
+                bgBrush.InterpolationColors = cb;
                 g.FillRectangle(bgBrush, bounds);
             }
 
-            // Aurora 1 (Top-Left: Cyan-Indigo)
+            // Subtle ambient neon glows (Vice Pink + Electric Cyan)
             using (GraphicsPath p1 = new GraphicsPath())
             {
-                p1.AddEllipse(bounds.X - bounds.Width / 4, bounds.Y - bounds.Height / 3, bounds.Width, bounds.Height);
+                p1.AddEllipse(bounds.X - bounds.Width / 4, bounds.Y - bounds.Height / 4, bounds.Width, bounds.Height);
                 using (PathGradientBrush b1 = new PathGradientBrush(p1))
                 {
-                    b1.CenterColor = Color.FromArgb(32, 0, 242, 254);
-                    b1.SurroundColors = new Color[] { Color.FromArgb(0, 3, 7, 18) };
+                    b1.CenterColor = Color.FromArgb(30, 255, 42, 133);
+                    b1.SurroundColors = new Color[] { Color.FromArgb(0, 9, 4, 24) };
                     g.FillRectangle(b1, bounds);
                 }
             }
 
-            // Aurora 2 (Bottom-Right: Emerald-Teal)
             using (GraphicsPath p2 = new GraphicsPath())
             {
-                p2.AddEllipse(bounds.X + bounds.Width / 4, bounds.Y + bounds.Height / 5, bounds.Width, bounds.Height);
+                p2.AddEllipse(bounds.X + bounds.Width / 3, bounds.Y + bounds.Height / 4, bounds.Width, bounds.Height);
                 using (PathGradientBrush b2 = new PathGradientBrush(p2))
                 {
-                    b2.CenterColor = Color.FromArgb(28, 52, 211, 153);
-                    b2.SurroundColors = new Color[] { Color.FromArgb(0, 3, 7, 18) };
+                    b2.CenterColor = Color.FromArgb(26, 0, 240, 255);
+                    b2.SurroundColors = new Color[] { Color.FromArgb(0, 9, 4, 24) };
                     g.FillRectangle(b2, bounds);
                 }
             }
 
-            // Aurora 3 (Center-Top: Purple-Rose subtle tint)
-            using (GraphicsPath p3 = new GraphicsPath())
+            // Night-radar grid (#1E113A)
+            using (Pen gridPen = new Pen(RadarGridLine, 1))
             {
-                p3.AddEllipse(bounds.X + bounds.Width / 6, bounds.Y - bounds.Height / 6, (int)(bounds.Width * 0.7), (int)(bounds.Height * 0.8));
-                using (PathGradientBrush b3 = new PathGradientBrush(p3))
-                {
-                    b3.CenterColor = Color.FromArgb(20, 192, 132, 252);
-                    b3.SurroundColors = new Color[] { Color.FromArgb(0, 3, 7, 18) };
-                    g.FillRectangle(b3, bounds);
-                }
-            }
-
-            // Faint technical grid
-            using (Pen gridPen = new Pen(ColorGridLine, 1))
-            {
-                int step = 38;
+                int step = 36;
                 for (int x = bounds.X + step; x < bounds.Right; x += step)
                 {
                     g.DrawLine(gridPen, x, bounds.Y, x, bounds.Bottom);
@@ -78,6 +73,20 @@ namespace AutomataPilaPalindromos
                     g.DrawLine(gridPen, bounds.X, y, bounds.Right, y);
                 }
             }
+        }
+
+        public static GraphicsPath CreateBeveledPath(RectangleF r, float bevel)
+        {
+            GraphicsPath path = new GraphicsPath();
+            path.AddLine(r.X + bevel, r.Y, r.Right - bevel, r.Y);
+            path.AddLine(r.Right - bevel, r.Y, r.Right, r.Y + bevel);
+            path.AddLine(r.Right, r.Y + bevel, r.Right, r.Bottom - bevel);
+            path.AddLine(r.Right, r.Bottom - bevel, r.Right - bevel, r.Bottom);
+            path.AddLine(r.Right - bevel, r.Bottom, r.X + bevel, r.Bottom);
+            path.AddLine(r.X + bevel, r.Bottom, r.X, r.Bottom - bevel);
+            path.AddLine(r.X, r.Bottom - bevel, r.X, r.Y + bevel);
+            path.CloseFigure();
+            return path;
         }
 
         private static GraphicsPath CreateRoundedRect(RectangleF r, float radius)
@@ -94,39 +103,45 @@ namespace AutomataPilaPalindromos
 
         public static void RenderDiagram(Graphics g, Rectangle bounds, string currentState, ActiveTransition activeTransition, string instantaneousDesc)
         {
+            if (bounds.Width <= 10 || bounds.Height <= 10) return;
+
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
 
-            DrawMultiColorAuroraBackdrop(g, bounds);
+            DrawViceCityBackdrop(g, bounds);
 
             // Top Header Bar inside Diagram
             int headerHeight = 38;
             Rectangle headerRect = new Rectangle(bounds.X, bounds.Y, bounds.Width, headerHeight);
-            using (SolidBrush hb = new SolidBrush(Color.FromArgb(220, 7, 15, 30)))
+            using (SolidBrush hb = new SolidBrush(PanelGlassDark))
             {
                 g.FillRectangle(hb, headerRect);
             }
-            using (Pen sepPen = new Pen(ColorCardBorder, 1))
+            using (LinearGradientBrush lineGrad = new LinearGradientBrush(
+                new Point(bounds.X, bounds.Y + headerHeight),
+                new Point(bounds.Right, bounds.Y + headerHeight),
+                VicePink, ElectricCyan))
+            using (Pen sepPen = new Pen(lineGrad, 1.5f))
             {
                 g.DrawLine(sepPen, bounds.X, bounds.Y + headerHeight, bounds.Right, bounds.Y + headerHeight);
             }
 
-            // Colorful gradient accent bar
+            // Neon Pink -> Orange vertical accent bar
             using (LinearGradientBrush accentBrush = new LinearGradientBrush(
                 new Point(bounds.X + 12, bounds.Y + 10),
                 new Point(bounds.X + 16, bounds.Y + 28),
-                ColorCyanBright, ColorEmerald))
+                VicePink, SunsetGold))
             {
                 g.FillRectangle(accentBrush, bounds.X + 12, bounds.Y + 10, 4, 18);
             }
 
-            using (Font titleFont = new Font("Segoe UI", 9.5f, FontStyle.Bold))
-            using (SolidBrush titleBrush = new SolidBrush(Color.FromArgb(248, 250, 252)))
+            using (Font titleFont = new Font("Bahnschrift", 10f, FontStyle.Bold))
+            using (SolidBrush titleBrush = new SolidBrush(Color.White))
             {
                 g.DrawString("AUTÓMATA DE PILA  M = (K, Σ, Γ, Δ, s, F)", titleFont, titleBrush, bounds.X + 24, bounds.Y + 10);
             }
 
-            // Active State Gradient Pill in header
+            // Active State HUD Pill
             if (!string.IsNullOrEmpty(currentState))
             {
                 bool isF = (currentState == "f");
@@ -136,16 +151,12 @@ namespace AutomataPilaPalindromos
                     SizeF bSz = g.MeasureString(stateBadge, badgeFont);
                     float bx = bounds.Right - bSz.Width - 24;
                     float by = bounds.Y + 8;
-                    RectangleF pillR = new RectangleF(bx - 8, by, bSz.Width + 16, 22);
+                    RectangleF pillR = new RectangleF(bx - 10, by, bSz.Width + 20, 22);
 
-                    using (GraphicsPath pillPath = CreateRoundedRect(pillR, 11))
-                    using (LinearGradientBrush pillFill = new LinearGradientBrush(
-                        pillR,
-                        isF ? Color.FromArgb(6, 78, 59) : Color.FromArgb(12, 74, 110),
-                        isF ? Color.FromArgb(17, 94, 89) : Color.FromArgb(49, 46, 129),
-                        0f))
-                    using (Pen pillPen = new Pen(isF ? ColorEmerald : ColorCyanBright, 1.3f))
-                    using (SolidBrush bText = new SolidBrush(Color.White))
+                    using (GraphicsPath pillPath = CreateBeveledPath(pillR, 6))
+                    using (SolidBrush pillFill = new SolidBrush(Color.FromArgb(230, 18, 10, 36)))
+                    using (Pen pillPen = new Pen(isF ? SunsetGold : VicePink, 1.5f))
+                    using (SolidBrush bText = new SolidBrush(isF ? SunsetGold : VicePink))
                     {
                         g.FillPath(pillFill, pillPath);
                         g.DrawPath(pillPen, pillPath);
@@ -154,8 +165,10 @@ namespace AutomataPilaPalindromos
                 }
             }
 
-            // Outer Card Border
-            using (Pen borderPen = new Pen(ColorCardBorder, 1))
+            // Outer Card Neon Gradient Border (1.5px VicePink -> ElectricCyan)
+            using (LinearGradientBrush cardGrad = new LinearGradientBrush(
+                bounds, VicePink, ElectricCyan, 35f))
+            using (Pen borderPen = new Pen(cardGrad, 1.5f))
             {
                 g.DrawRectangle(borderPen, bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1);
             }
@@ -181,13 +194,11 @@ namespace AutomataPilaPalindromos
             Rectangle rectS = new Rectangle(centerS.X - radius, centerS.Y - radius, diameter, diameter);
             Rectangle rectF = new Rectangle(centerF.X - radius, centerF.Y - radius, diameter, diameter);
 
-            // 1. Initial Arrow into State S
-            using (Pen initPen = new Pen(ColorCyan, 2.8f))
+            // 1. Initial Arrow into State S (Sunset Gold / Cyan)
+            using (Pen initPen = new Pen(SunsetGold, 2.8f))
             {
                 initPen.CustomEndCap = new AdjustableArrowCap(6, 6);
-                Point pStart = new Point(rectS.Left - 66, centerS.Y);
-                Point pEnd = new Point(rectS.Left, centerS.Y);
-                g.DrawLine(initPen, pStart, pEnd);
+                g.DrawLine(initPen, new Point(rectS.Left - 66, centerS.Y), new Point(rectS.Left, centerS.Y));
             }
 
             using (Font startFont = new Font("Consolas", 8.5f, FontStyle.Bold))
@@ -196,11 +207,11 @@ namespace AutomataPilaPalindromos
                 SizeF sSz = g.MeasureString(sText, startFont);
                 float sx = rectS.Left - 62;
                 float sy = centerS.Y - sSz.Height - 9;
-                RectangleF sRect = new RectangleF(sx - 5, sy - 2, sSz.Width + 10, sSz.Height + 4);
-                using (GraphicsPath sp = CreateRoundedRect(sRect, 6))
-                using (SolidBrush sfBg = new SolidBrush(Color.FromArgb(15, 30, 54)))
-                using (Pen sfPen = new Pen(ColorCyan, 1))
-                using (SolidBrush sfBrush = new SolidBrush(ColorCyan))
+                RectangleF sRect = new RectangleF(sx - 6, sy - 2, sSz.Width + 12, sSz.Height + 4);
+                using (GraphicsPath sp = CreateBeveledPath(sRect, 4))
+                using (SolidBrush sfBg = new SolidBrush(Color.FromArgb(220, 18, 10, 36)))
+                using (Pen sfPen = new Pen(SunsetGold, 1.2f))
+                using (SolidBrush sfBrush = new SolidBrush(SunsetGold))
                 {
                     g.FillPath(sfBg, sp);
                     g.DrawPath(sfPen, sp);
@@ -208,15 +219,15 @@ namespace AutomataPilaPalindromos
                 }
             }
 
-            // 2. Loop Transitions on State S (Colorful: 1=Cyan, 2=Purple)
-            DrawColorfulLoop(g, centerS, radius, -24, "1: a/ε/a", activeTransition == ActiveTransition.LoopS_A, ColorCyanBright, ColorIndigo);
-            DrawColorfulLoop(g, centerS, radius, +24, "2: b/ε/b", activeTransition == ActiveTransition.LoopS_B, ColorPurple, ColorIndigo);
+            // 2. Loop Transitions on State S
+            DrawNeonLoop(g, centerS, radius, -24, "1: a/ε/a", activeTransition == ActiveTransition.LoopS_A, VicePink);
+            DrawNeonLoop(g, centerS, radius, +24, "2: b/ε/b", activeTransition == ActiveTransition.LoopS_B, ElectricCyan);
 
-            // 3. Central Transition Arrow from S to F (3: ε/ε/ε in Amber-Gold / Cyan gradient)
+            // 3. Central Transition Arrow from S to F (3: ε/ε/ε)
             bool isEpsActive = (activeTransition == ActiveTransition.Transition_Eps);
             if (isEpsActive)
             {
-                using (Pen glowLine = new Pen(Color.FromArgb(80, 251, 191, 36), 11f))
+                using (Pen glowLine = new Pen(Color.FromArgb(95, 0, 240, 255), 11f))
                 {
                     g.DrawLine(glowLine, new Point(rectS.Right, centerS.Y), new Point(rectF.Left, centerF.Y));
                 }
@@ -224,8 +235,8 @@ namespace AutomataPilaPalindromos
 
             using (LinearGradientBrush arrowGrad = new LinearGradientBrush(
                 new Point(rectS.Right, centerS.Y), new Point(rectF.Left, centerF.Y),
-                isEpsActive ? ColorAmber : ColorCyan,
-                isEpsActive ? ColorEmerald : ColorTeal))
+                isEpsActive ? ElectricCyan : VicePink,
+                isEpsActive ? SunsetGold : ElectricCyan))
             using (Pen epsPen = new Pen(arrowGrad, isEpsActive ? 4.2f : 2.8f))
             {
                 epsPen.CustomEndCap = new AdjustableArrowCap(6, 6);
@@ -241,13 +252,9 @@ namespace AutomataPilaPalindromos
                 RectangleF pillR = new RectangleF(labelX - 9, labelY - 3, textSize.Width + 18, textSize.Height + 6);
 
                 using (GraphicsPath pp = CreateRoundedRect(pillR, 9))
-                using (LinearGradientBrush pillFill = new LinearGradientBrush(
-                    pillR,
-                    isEpsActive ? ColorAmber : Color.FromArgb(15, 28, 48),
-                    isEpsActive ? Color.FromArgb(245, 158, 11) : Color.FromArgb(20, 40, 68),
-                    0f))
-                using (Pen pillPen = new Pen(isEpsActive ? Color.White : ColorAmber, isEpsActive ? 2f : 1.1f))
-                using (SolidBrush textBrush = new SolidBrush(isEpsActive ? Color.FromArgb(3, 7, 18) : ColorAmber))
+                using (SolidBrush pillFill = new SolidBrush(isEpsActive ? ElectricCyan : Color.FromArgb(230, 18, 10, 36)))
+                using (Pen pillPen = new Pen(isEpsActive ? Color.White : SunsetGold, isEpsActive ? 2f : 1.2f))
+                using (SolidBrush textBrush = new SolidBrush(isEpsActive ? BgMidnight : SunsetGold))
                 {
                     g.FillPath(pillFill, pp);
                     g.DrawPath(pillPen, pp);
@@ -255,66 +262,69 @@ namespace AutomataPilaPalindromos
                 }
             }
 
-            // 4. Loop Transitions on State F (Colorful: 4=Rose, 5=Emerald)
-            DrawColorfulLoop(g, centerF, radius, -24, "4: b/b/ε", activeTransition == ActiveTransition.LoopF_B, ColorRose, ColorPurple);
-            DrawColorfulLoop(g, centerF, radius, +24, "5: a/a/ε", activeTransition == ActiveTransition.LoopF_A, ColorEmerald, ColorTeal);
+            // 4. Loop Transitions on State F
+            DrawNeonLoop(g, centerF, radius, -24, "4: b/b/ε", activeTransition == ActiveTransition.LoopF_B, ElectricCyan);
+            DrawNeonLoop(g, centerF, radius, +24, "5: a/a/ε", activeTransition == ActiveTransition.LoopF_A, VicePink);
 
-            // 5. Draw State S (Cyan / Indigo Gradient)
+            // 5. Draw State S (Vice Pink Neon)
             bool isSActive = (currentState == "s");
-            DrawGradientStateCircle(g, rectS, centerS, "s", isSActive, false, ColorCyanBright, ColorIndigo);
+            DrawNeonStateCircle(g, rectS, centerS, "s", isSActive, false, VicePink, ElectricCyan);
 
-            // 6. Draw State F (Emerald / Teal Gradient - Double Circle)
+            // 6. Draw State F (Sunset Gold / Electric Cyan Double Circle)
             bool isFActive = (currentState == "f");
-            DrawGradientStateCircle(g, rectF, centerF, "f", isFActive, true, ColorEmerald, ColorCyanBright);
+            DrawNeonStateCircle(g, rectF, centerF, "f", isFActive, true, SunsetGold, ElectricCyan);
 
             // ==========================================
-            // FOOTER BAR: Formalization + Live DI
+            // FOOTER BAR: Telemetry
             // ==========================================
             int footerY = bounds.Bottom - footerHeight;
-            using (SolidBrush fb = new SolidBrush(Color.FromArgb(230, 7, 15, 30)))
+            using (SolidBrush fb = new SolidBrush(PanelGlassDark))
             {
                 g.FillRectangle(fb, bounds.X + 1, footerY, bounds.Width - 2, footerHeight - 1);
             }
-            using (Pen sepPen = new Pen(ColorCardBorder, 1))
+            using (Pen sepPen = new Pen(Color.FromArgb(90, 255, 42, 133), 1))
             {
                 g.DrawLine(sepPen, bounds.X, footerY, bounds.Right, footerY);
             }
 
             string formalText = "K={s,f}  Σ={a,b}  Γ={a,b}  F={f}";
-            using (Font fFont = new Font("Consolas", 8.5f, FontStyle.Regular))
-            using (SolidBrush fBrush = new SolidBrush(Color.FromArgb(148, 163, 184)))
+            using (Font fFont = new Font("Consolas", 8.5f, FontStyle.Bold))
+            using (SolidBrush fBrush = new SolidBrush(SunsetGold))
             {
                 g.DrawString(formalText, fFont, fBrush, bounds.X + 14, footerY + 11);
             }
 
             string diText = string.IsNullOrEmpty(instantaneousDesc) ? "DI: [[s, ε, ε]]" : ("DI: " + instantaneousDesc);
             using (Font diFont = new Font("Consolas", 9.5f, FontStyle.Bold))
-            using (SolidBrush diBrush = new SolidBrush(ColorCyanBright))
+            using (SolidBrush diBrush = new SolidBrush(ElectricCyan))
             {
                 SizeF diSz = g.MeasureString(diText, diFont);
                 g.DrawString(diText, diFont, diBrush, bounds.Right - diSz.Width - 16, footerY + 10);
             }
         }
 
-        private static void DrawGradientStateCircle(Graphics g, Rectangle rect, Point center, string label, bool isActive, bool isFinal, Color c1, Color c2)
+        private static void DrawNeonStateCircle(Graphics g, Rectangle rect, Point center, string label, bool isActive, bool isFinal, Color primaryNeon, Color secondaryNeon)
         {
-            if (isActive)
+            // Concentric double-stroke neon halo
+            int outerAlpha = isActive ? 75 : 22;
+            int innerAlpha = isActive ? 150 : 45;
+            float outerWidth = isActive ? 16f : 8f;
+            float innerWidth = isActive ? 7f : 3.5f;
+
+            using (Pen glowOuter = new Pen(Color.FromArgb(outerAlpha, primaryNeon.R, primaryNeon.G, primaryNeon.B), outerWidth))
             {
-                using (Pen glowOuter = new Pen(Color.FromArgb(42, c1.R, c1.G, c1.B), 14f))
-                {
-                    g.DrawEllipse(glowOuter, rect.X - 6, rect.Y - 6, rect.Width + 12, rect.Height + 12);
-                }
-                using (Pen glowInner = new Pen(Color.FromArgb(110, c1.R, c1.G, c1.B), 5.5f))
-                {
-                    g.DrawEllipse(glowInner, rect.X - 2, rect.Y - 2, rect.Width + 4, rect.Height + 4);
-                }
+                g.DrawEllipse(glowOuter, rect.X - 5, rect.Y - 5, rect.Width + 10, rect.Height + 10);
+            }
+            using (Pen glowInner = new Pen(Color.FromArgb(innerAlpha, primaryNeon.R, primaryNeon.G, primaryNeon.B), innerWidth))
+            {
+                g.DrawEllipse(glowInner, rect.X - 2, rect.Y - 2, rect.Width + 4, rect.Height + 4);
             }
 
-            Color fillTop = isActive ? Color.FromArgb(20, 56, 82) : Color.FromArgb(10, 20, 36);
-            Color fillBot = isActive ? Color.FromArgb(14, 34, 64) : Color.FromArgb(7, 15, 30);
+            Color fillTop = isActive ? Color.FromArgb(42, 16, 68) : Color.FromArgb(18, 10, 36);
+            Color fillBot = isActive ? Color.FromArgb(20, 12, 48) : Color.FromArgb(9, 4, 24);
 
             using (LinearGradientBrush fillBrush = new LinearGradientBrush(rect, fillTop, fillBot, 45f))
-            using (LinearGradientBrush strokeBrush = new LinearGradientBrush(rect, isActive ? c1 : Color.FromArgb(140, c1), isActive ? c2 : Color.FromArgb(120, c2), 45f))
+            using (LinearGradientBrush strokeBrush = new LinearGradientBrush(rect, isActive ? primaryNeon : Color.FromArgb(180, primaryNeon), isActive ? secondaryNeon : Color.FromArgb(140, secondaryNeon), 45f))
             using (Pen strokePen = new Pen(strokeBrush, isActive ? 3.8f : 2.5f))
             {
                 g.FillEllipse(fillBrush, rect);
@@ -324,19 +334,22 @@ namespace AutomataPilaPalindromos
                 {
                     int innerMargin = 8;
                     Rectangle rectInner = new Rectangle(rect.X + innerMargin, rect.Y + innerMargin, rect.Width - innerMargin * 2, rect.Height - innerMargin * 2);
-                    g.DrawEllipse(strokePen, rectInner);
+                    using (Pen innerPen = new Pen(isActive ? SunsetGold : Color.FromArgb(180, SunsetGold), isActive ? 2.5f : 1.8f))
+                    {
+                        g.DrawEllipse(innerPen, rectInner);
+                    }
                 }
             }
 
             using (Font stateFont = new Font("Georgia", 22f, FontStyle.Italic | FontStyle.Bold))
-            using (SolidBrush fontBrush = new SolidBrush(isActive ? Color.White : Color.FromArgb(226, 232, 240)))
+            using (SolidBrush fontBrush = new SolidBrush(isActive ? Color.White : Color.FromArgb(230, 225, 255)))
             {
                 SizeF sz = g.MeasureString(label, stateFont);
                 g.DrawString(label, stateFont, fontBrush, center.X - sz.Width / 2f + 1, center.Y - sz.Height / 2f);
             }
         }
 
-        private static void DrawColorfulLoop(Graphics g, Point center, int radius, int xOffset, string label, bool isActive, Color accent1, Color accent2)
+        private static void DrawNeonLoop(Graphics g, Point center, int radius, int xOffset, string label, bool isActive, Color neonColor)
         {
             float penWidth = isActive ? 3.8f : 2.3f;
 
@@ -351,13 +364,13 @@ namespace AutomataPilaPalindromos
 
             if (isActive)
             {
-                using (Pen glowLoop = new Pen(Color.FromArgb(75, accent1.R, accent1.G, accent1.B), 9f))
+                using (Pen glowLoop = new Pen(Color.FromArgb(90, neonColor.R, neonColor.G, neonColor.B), 10f))
                 {
                     g.DrawBezier(glowLoop, pStart, c1, c2, pEnd);
                 }
             }
 
-            Color lineCol = isActive ? accent1 : Color.FromArgb(145, accent1.R, accent1.G, accent1.B);
+            Color lineCol = isActive ? neonColor : Color.FromArgb(165, neonColor.R, neonColor.G, neonColor.B);
             using (Pen loopPen = new Pen(lineCol, penWidth))
             {
                 loopPen.CustomEndCap = new AdjustableArrowCap(5.5f, 5.5f);
@@ -373,13 +386,9 @@ namespace AutomataPilaPalindromos
                 RectangleF pillR = new RectangleF(lx - 7, ly - 3, sz.Width + 14, sz.Height + 6);
 
                 using (GraphicsPath pp = CreateRoundedRect(pillR, 8))
-                using (LinearGradientBrush pBg = new LinearGradientBrush(
-                    pillR,
-                    isActive ? accent1 : Color.FromArgb(12, 24, 44),
-                    isActive ? accent2 : Color.FromArgb(15, 30, 54),
-                    0f))
-                using (Pen pPen = new Pen(isActive ? Color.White : Color.FromArgb(160, accent1), isActive ? 1.8f : 1.1f))
-                using (SolidBrush textBrush = new SolidBrush(isActive ? Color.FromArgb(3, 7, 18) : accent1))
+                using (SolidBrush pBg = new SolidBrush(isActive ? neonColor : Color.FromArgb(230, 18, 10, 36)))
+                using (Pen pPen = new Pen(isActive ? Color.White : neonColor, isActive ? 1.8f : 1.2f))
+                using (SolidBrush textBrush = new SolidBrush(isActive ? BgMidnight : neonColor))
                 {
                     g.FillPath(pBg, pp);
                     g.DrawPath(pPen, pp);
@@ -390,27 +399,32 @@ namespace AutomataPilaPalindromos
 
         public static void RenderStack(Graphics g, Rectangle bounds, string stackString)
         {
+            if (bounds.Width <= 10 || bounds.Height <= 10) return;
+
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
 
-            DrawMultiColorAuroraBackdrop(g, bounds);
+            DrawViceCityBackdrop(g, bounds);
 
             int headerHeight = 34;
             Rectangle headerRect = new Rectangle(bounds.X, bounds.Y, bounds.Width, headerHeight);
-            using (SolidBrush hb = new SolidBrush(Color.FromArgb(220, 7, 15, 30)))
+            using (SolidBrush hb = new SolidBrush(PanelGlassDark))
             {
                 g.FillRectangle(hb, headerRect);
             }
-            using (Pen sepPen = new Pen(ColorCardBorder, 1))
+            using (LinearGradientBrush lineGrad = new LinearGradientBrush(
+                new Point(bounds.X, bounds.Y + headerHeight),
+                new Point(bounds.Right, bounds.Y + headerHeight),
+                ElectricCyan, VicePink))
+            using (Pen sepPen = new Pen(lineGrad, 1.3f))
             {
                 g.DrawLine(sepPen, bounds.X, bounds.Y + headerHeight, bounds.Right, bounds.Y + headerHeight);
             }
 
-            // Purple-to-Rose gradient accent bar
             using (LinearGradientBrush accentBrush = new LinearGradientBrush(
                 new Point(bounds.X + 12, bounds.Y + 8),
                 new Point(bounds.X + 16, bounds.Y + 26),
-                ColorPurple, ColorRose))
+                ElectricCyan, VicePink))
             {
                 g.FillRectangle(accentBrush, bounds.X + 12, bounds.Y + 8, 4, 18);
             }
@@ -418,23 +432,24 @@ namespace AutomataPilaPalindromos
             string clean = (stackString ?? "").Replace("ε", "").Trim();
             int count = clean.Length;
 
-            using (Font titleFont = new Font("Segoe UI", 9f, FontStyle.Bold))
-            using (SolidBrush tb = new SolidBrush(Color.FromArgb(248, 250, 252)))
+            using (Font titleFont = new Font("Bahnschrift", 9.5f, FontStyle.Bold))
+            using (SolidBrush tb = new SolidBrush(Color.White))
             {
                 g.DrawString("PILA AUXILIAR (LIFO)", titleFont, tb, bounds.X + 24, bounds.Y + 9);
             }
 
+            // HUD Counter Badge: ELEMENTOS: X
             string countText = string.Format("ELEMENTOS: {0}", count);
             using (Font countFont = new Font("Consolas", 8.5f, FontStyle.Bold))
             {
                 SizeF cSz = g.MeasureString(countText, countFont);
                 float cx = bounds.Right - cSz.Width - 22;
                 float cy = bounds.Y + 7;
-                RectangleF pillR = new RectangleF(cx - 7, cy, cSz.Width + 14, 20);
-                using (GraphicsPath pp = CreateRoundedRect(pillR, 10))
-                using (SolidBrush cBg = new SolidBrush(Color.FromArgb(15, 30, 54)))
-                using (Pen cPen = new Pen(ColorPurple, 1))
-                using (SolidBrush cText = new SolidBrush(ColorPurple))
+                RectangleF pillR = new RectangleF(cx - 8, cy, cSz.Width + 16, 20);
+                using (GraphicsPath pp = CreateBeveledPath(pillR, 5))
+                using (SolidBrush cBg = new SolidBrush(Color.FromArgb(230, 18, 10, 36)))
+                using (Pen cPen = new Pen(ElectricCyan, 1.2f))
+                using (SolidBrush cText = new SolidBrush(ElectricCyan))
                 {
                     g.FillPath(cBg, pp);
                     g.DrawPath(cPen, pp);
@@ -442,27 +457,34 @@ namespace AutomataPilaPalindromos
                 }
             }
 
-            using (Pen borderPen = new Pen(ColorCardBorder, 1))
+            // Card border (1.5px VicePink -> ElectricCyan)
+            using (LinearGradientBrush cardGrad = new LinearGradientBrush(bounds, ElectricCyan, VicePink, 35f))
+            using (Pen borderPen = new Pen(cardGrad, 1.5f))
             {
                 g.DrawRectangle(borderPen, bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1);
             }
 
-            int stackBoxWidth = Math.Min(132, bounds.Width - 110);
-            int stackBoxLeft = bounds.X + (bounds.Width - stackBoxWidth) / 2 + 18;
+            int stackBoxWidth = Math.Min(136, bounds.Width - 120);
+            int stackBoxLeft = bounds.X + (bounds.Width - stackBoxWidth) / 2 - 10;
             int stackBottom = bounds.Bottom - 16;
             int stackTop = bounds.Y + headerHeight + 18;
             int cellHeight = 26;
 
-            using (SolidBrush bucketFill = new SolidBrush(Color.FromArgb(190, 7, 15, 30)))
+            using (SolidBrush bucketFill = new SolidBrush(Color.FromArgb(185, 9, 4, 24)))
             {
                 g.FillRectangle(bucketFill, stackBoxLeft + 2, stackTop, stackBoxWidth - 4, stackBottom - stackTop);
             }
 
-            // Gradient U-shape container
-            using (LinearGradientBrush bucketGrad = new LinearGradientBrush(
-                new Rectangle(stackBoxLeft, stackTop, stackBoxWidth, Math.Max(10, stackBottom - stackTop)),
-                ColorCyan, ColorEmerald, 90f))
-            using (Pen bucketPen = new Pen(bucketGrad, 2.8f))
+            // Outer glow on U-shaped stack walls
+            using (Pen glowBucket = new Pen(Color.FromArgb(55, 0, 240, 255), 8f))
+            {
+                g.DrawLine(glowBucket, stackBoxLeft, stackTop, stackBoxLeft, stackBottom);
+                g.DrawLine(glowBucket, stackBoxLeft, stackBottom, stackBoxLeft + stackBoxWidth, stackBottom);
+                g.DrawLine(glowBucket, stackBoxLeft + stackBoxWidth, stackTop, stackBoxLeft + stackBoxWidth, stackBottom);
+            }
+
+            // Thick Electric Cyan walls
+            using (Pen bucketPen = new Pen(ElectricCyan, 2.8f))
             {
                 g.DrawLine(bucketPen, stackBoxLeft, stackTop, stackBoxLeft, stackBottom);
                 g.DrawLine(bucketPen, stackBoxLeft, stackBottom, stackBoxLeft + stackBoxWidth, stackBottom);
@@ -472,7 +494,7 @@ namespace AutomataPilaPalindromos
             if (count == 0)
             {
                 using (Font emptyFont = new Font("Consolas", 9.5f, FontStyle.Italic))
-                using (SolidBrush eb = new SolidBrush(Color.FromArgb(100, 116, 139)))
+                using (SolidBrush eb = new SolidBrush(Color.FromArgb(160, 140, 195)))
                 {
                     string msg = "( Pila vacía / ε )";
                     SizeF sz = g.MeasureString(msg, emptyFont);
@@ -490,44 +512,37 @@ namespace AutomataPilaPalindromos
                 char c = clean[charIndex];
 
                 int cellY = stackBottom - ((i + 1) * cellHeight);
-                RectangleF cellRect = new RectangleF(stackBoxLeft + 4, cellY + 2, stackBoxWidth - 8, cellHeight - 4);
+                RectangleF cellRect = new RectangleF(stackBoxLeft + 5, cellY + 2, stackBoxWidth - 10, cellHeight - 4);
 
                 bool isTop = (charIndex == 0);
 
-                // 'a' = Cyan-to-Indigo gradient, 'b' = Purple-to-Rose gradient
-                Color gStart = (c == 'a') ? Color.FromArgb(14, 116, 144) : Color.FromArgb(126, 34, 206);
-                Color gEnd = (c == 'a') ? Color.FromArgb(49, 46, 129) : Color.FromArgb(190, 18, 60);
-                Color bCol = (c == 'a') ? ColorCyanBright : ColorRose;
+                // 'a' = Vice Pink gradient, 'b' = Electric Cyan gradient
+                Color gStart = (c == 'a') ? VicePink : ElectricCyan;
+                Color gEnd = (c == 'a') ? Color.FromArgb(160, 20, 90) : Color.FromArgb(0, 130, 175);
+                Color bCol = (c == 'a') ? Color.FromArgb(255, 130, 190) : Color.FromArgb(150, 248, 255);
 
                 using (GraphicsPath cp = CreateRoundedRect(cellRect, 5))
                 using (LinearGradientBrush fill = new LinearGradientBrush(cellRect, gStart, gEnd, 0f))
-                using (Pen cellPen = new Pen(isTop ? Color.White : bCol, isTop ? 1.8f : 1.2f))
+                using (Pen cellPen = new Pen(isTop ? SunsetGold : bCol, isTop ? 2f : 1.2f))
                 {
                     g.FillPath(fill, cp);
                     g.DrawPath(cellPen, cp);
                 }
 
                 using (Font cf = new Font("Consolas", 11.5f, FontStyle.Bold))
-                using (SolidBrush textBrush = new SolidBrush(Color.White))
+                using (SolidBrush textBrush = new SolidBrush((c == 'b') ? BgMidnight : Color.White))
                 {
                     SizeF sz = g.MeasureString(c.ToString(), cf);
                     g.DrawString(c.ToString(), cf, textBrush, cellRect.X + (cellRect.Width - sz.Width) / 2f, cellRect.Y + (cellRect.Height - sz.Height) / 2f);
                 }
 
+                // ◄ TOPE in Sunset Gold (#FFAE00) pointing to the top element
                 if (isTop)
                 {
-                    using (Pen pointerPen = new Pen(ColorEmerald, 2.4f))
+                    using (Font topFont = new Font("Consolas", 8.5f, FontStyle.Bold))
+                    using (SolidBrush topBrush = new SolidBrush(SunsetGold))
                     {
-                        pointerPen.CustomEndCap = new AdjustableArrowCap(4.5f, 4.5f);
-                        Point p1 = new Point(stackBoxLeft - 20, cellY + cellHeight / 2);
-                        Point p2 = new Point(stackBoxLeft - 2, cellY + cellHeight / 2);
-                        g.DrawLine(pointerPen, p1, p2);
-                    }
-
-                    using (Font topFont = new Font("Consolas", 8f, FontStyle.Bold))
-                    using (SolidBrush topBrush = new SolidBrush(ColorEmerald))
-                    {
-                        g.DrawString("TOPE", topFont, topBrush, stackBoxLeft - 54, cellY + cellHeight / 2 - 6);
+                        g.DrawString("◄ TOPE", topFont, topBrush, stackBoxLeft + stackBoxWidth + 8, cellY + cellHeight / 2 - 7);
                     }
                 }
             }
@@ -535,7 +550,7 @@ namespace AutomataPilaPalindromos
             if (count > maxVisible)
             {
                 using (Font moreFont = new Font("Consolas", 8f, FontStyle.Bold))
-                using (SolidBrush mb = new SolidBrush(ColorCyan))
+                using (SolidBrush mb = new SolidBrush(SunsetGold))
                 {
                     g.DrawString(string.Format("+{0} más...", count - maxVisible), moreFont, mb, stackBoxLeft, stackTop - 16);
                 }
