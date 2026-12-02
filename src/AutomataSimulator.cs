@@ -7,23 +7,24 @@ namespace AutomataPilaPalindromos
     public enum ActiveTransition
     {
         None,
-        LoopS_A,       // a / ε / a
-        LoopS_B,       // b / ε / b
-        Transition_Eps,// ε / ε / ε
-        LoopF_B,       // b / b / ε
-        LoopF_A        // a / a / ε
+        LoopS_A,       // 1: a / ε / a
+        LoopS_B,       // 2: b / ε / b
+        Transition_Eps,// 3: ε / ε / ε
+        LoopF_B,       // 4: b / b / ε
+        LoopF_A        // 5: a / a / ε
     }
 
     public class SimulationStep
     {
         public int StepIndex { get; set; }
-        public string State { get; set; }           // "s" or "f"
-        public string RemainingInput { get; set; }  // "Por leer" (e.g. "bba" or "ε")
-        public string StackContent { get; set; }    // "Pila" (top-to-bottom, e.g. "ba" or "ε")
-        public string TransitionApplied { get; set; } // e.g. "a / ε / a"
-        public string ActionDescription { get; set; } // Explanation
+        public string State { get; set; }             // "s" or "f"
+        public string RemainingInput { get; set; }    // "Por leer" (e.g. "bba" or "ε")
+        public string StackContent { get; set; }      // "Pila" (top-to-bottom, e.g. "ba" or "ε")
+        public string TransitionApplied { get; set; } // Slide notation: "1: a/ε/a", "2: b/ε/b", "3: ε/ε/ε", "4: b/b/ε", "5: a/a/ε"
+        public string ActionDescription { get; set; } // Detailed explanation (ω/α/β)
+        public string InstantaneousDesc { get; set; } // [[estado, por_leer, pila]]
         public ActiveTransition TransitionType { get; set; }
-        public bool? IsAccepted { get; set; }       // null = in progress, true = accepted, false = rejected
+        public bool? IsAccepted { get; set; }         // null = in progress, true = accepted, false = rejected
 
         public SimulationStep()
         {
@@ -32,6 +33,7 @@ namespace AutomataPilaPalindromos
             StackContent = "ε";
             TransitionApplied = "-";
             ActionDescription = "";
+            InstantaneousDesc = "[[s, ε, ε]]";
             TransitionType = ActiveTransition.None;
             IsAccepted = null;
         }
@@ -66,14 +68,14 @@ namespace AutomataPilaPalindromos
             string input = rawInput ?? "";
 
             // Support lambda/epsilon character or empty string as empty input
-            if (input == "" || input == "ε" || input == "λ" || input == "E" || input == "e" && input.Length == 1 && rawInput != "e")
+            if (input == "" || input == "ε" || input == "λ" || input == "E" || (input == "e" && input.Length == 1 && rawInput != "e"))
             {
                 input = "";
             }
 
             result.OriginalInput = input;
 
-            // Validate alphabet {a, b}
+            // Validate alphabet Σ = {a, b}
             foreach (char c in input)
             {
                 if (c != 'a' && c != 'b')
@@ -82,82 +84,72 @@ namespace AutomataPilaPalindromos
                     result.IsAccepted = false;
                     result.FinalMessage = "Cadena rechazada";
                     result.DetailedExplanation = string.Format(
-                        "Error en el alfabeto: El símbolo '{0}' no pertenece al alfabeto Σ = {{a, b}}.", c);
+                        "Error de alfabeto: El símbolo '{0}' no pertenece a Σ = {{a, b}}. El autómata se detiene sin transición válida.", c);
 
                     SimulationStep errStep = new SimulationStep();
                     errStep.StepIndex = 1;
                     errStep.State = "s";
                     errStep.RemainingInput = input;
                     errStep.StackContent = "ε";
-                    errStep.TransitionApplied = "Error de alfabeto";
-                    errStep.ActionDescription = string.Format("Símbolo inválido '{0}' detectado.", c);
+                    errStep.TransitionApplied = "Bloqueo (Σ)";
+                    errStep.InstantaneousDesc = string.Format("[[s, {0}, ε]]", input);
+                    errStep.ActionDescription = string.Format("Símbolo inválido '{0}' ∉ Σ={{a, b}}.", c);
                     errStep.IsAccepted = false;
                     result.Steps.Add(errStep);
                     return result;
                 }
             }
 
-            // Case 1: Empty string (epsilon) -> length 0 (even)
+            // Case 1: Empty string (ε) -> length 0 (even)
             if (input.Length == 0)
             {
                 result.IsEvenLength = true;
                 result.IsAccepted = true;
                 result.FinalMessage = "Cadena aceptada";
-                result.DetailedExplanation = "La cadena vacía (ε) tiene longitud 0 (número par). El autómata transita a 'f' mediante ε / ε / ε con la pila vacía y entrada agotada, por lo que es ACEPTADA.";
+                result.DetailedExplanation = "[[s, ε, ε]] ⊢_M [[f, ε, ε]] con f ∈ F. La cadena vacía (ε) tiene longitud 0 (par), el autómata transita con 3: ε/ε/ε a 'f' y termina con pila vacía.";
 
-                // Step 0: Initial
                 SimulationStep step0 = new SimulationStep();
                 step0.StepIndex = 1;
                 step0.State = "s";
                 step0.RemainingInput = "ε";
                 step0.StackContent = "ε";
-                step0.TransitionApplied = "Inicio";
-                step0.ActionDescription = "Configuración inicial. Estado inicial 's', pila vacía.";
+                step0.TransitionApplied = "-";
+                step0.InstantaneousDesc = "[[s, ε, ε]]";
+                step0.ActionDescription = "Configuración inicial en estado s, entrada ε, pila ε.";
                 step0.TransitionType = ActiveTransition.None;
                 result.Steps.Add(step0);
 
-                // Step 1: Epsilon transition to final state f
                 SimulationStep step1 = new SimulationStep();
                 step1.StepIndex = 2;
                 step1.State = "f";
                 step1.RemainingInput = "ε";
                 step1.StackContent = "ε";
-                step1.TransitionApplied = "ε / ε / ε";
-                step1.ActionDescription = "Transición espontánea ε/ε/ε al estado de aceptación 'f'.";
+                step1.TransitionApplied = "3: ε/ε/ε";
+                step1.InstantaneousDesc = "[[f, ε, ε]]";
+                step1.ActionDescription = "Entrada: ε | Sale: ε | Entra: ε. Alcanza [[f, ε, ε]], f ∈ F (Aceptada).";
                 step1.TransitionType = ActiveTransition.Transition_Eps;
+                step1.IsAccepted = true;
                 result.Steps.Add(step1);
-
-                // Step 2: Final accepted
-                SimulationStep step2 = new SimulationStep();
-                step2.StepIndex = 3;
-                step2.State = "f";
-                step2.RemainingInput = "ε";
-                step2.StackContent = "ε";
-                step2.TransitionApplied = "Aceptación";
-                step2.ActionDescription = "Cadena aceptada: entrada agotada, pila vacía y en estado de aceptación 'f'.";
-                step2.TransitionType = ActiveTransition.None;
-                step2.IsAccepted = true;
-                result.Steps.Add(step2);
 
                 return result;
             }
 
-            // Check even length
             int len = input.Length;
             bool isEven = (len % 2 == 0);
             result.IsEvenLength = isEven;
 
-            List<char> stack = new List<char>(); // Stack: index 0 is top
+            List<char> stack = new List<char>(); // Index 0 = top of stack
             int stepCounter = 1;
 
-            // Step 0: Initial state
+            // Initial configuration (blank transition, matching slide trace)
             SimulationStep initStep = new SimulationStep();
             initStep.StepIndex = stepCounter++;
             initStep.State = "s";
             initStep.RemainingInput = input;
             initStep.StackContent = FormatStack(stack);
-            initStep.TransitionApplied = "Inicio";
-            initStep.ActionDescription = string.Format("Inicio de la simulación con la cadena \"{0}\".", input);
+            initStep.TransitionApplied = "-";
+            initStep.InstantaneousDesc = string.Format("[[s, {0}, ε]]", input);
+            initStep.ActionDescription = string.Format("Configuración inicial con w = \"{0}\".", input);
             initStep.TransitionType = ActiveTransition.None;
             result.Steps.Add(initStep);
 
@@ -165,218 +157,214 @@ namespace AutomataPilaPalindromos
             {
                 int half = len / 2;
 
-                // Phase 1: In state s, read first half and push onto stack
+                // Phase 1: State s — read first half (w) and push onto stack
                 for (int i = 0; i < half; i++)
                 {
                     char c = input[i];
-                    stack.Insert(0, c); // Push to top
+                    stack.Insert(0, c);
+                    string remaining = input.Substring(i + 1);
+                    string remText = remaining.Length > 0 ? remaining : "ε";
+                    string stackText = FormatStack(stack);
 
                     SimulationStep pushStep = new SimulationStep();
                     pushStep.StepIndex = stepCounter++;
                     pushStep.State = "s";
-                    string remaining = input.Substring(i + 1);
-                    pushStep.RemainingInput = remaining.Length > 0 ? remaining : "ε";
-                    pushStep.StackContent = FormatStack(stack);
+                    pushStep.RemainingInput = remText;
+                    pushStep.StackContent = stackText;
+                    pushStep.InstantaneousDesc = string.Format("[[s, {0}, {1}]]", remText, stackText);
 
                     if (c == 'a')
                     {
-                        pushStep.TransitionApplied = "a / ε / a";
+                        pushStep.TransitionApplied = "1: a/ε/a";
                         pushStep.TransitionType = ActiveTransition.LoopS_A;
                     }
                     else
                     {
-                        pushStep.TransitionApplied = "b / ε / b";
+                        pushStep.TransitionApplied = "2: b/ε/b";
                         pushStep.TransitionType = ActiveTransition.LoopS_B;
                     }
 
-                    pushStep.ActionDescription = string.Format("Lee '{0}', no desapila nada, apila '{0}' en la pila.", c);
+                    pushStep.ActionDescription = string.Format("Entrada: {0} | Sale: ε | Entra: {0} (almacena 1ª mitad).", c);
                     result.Steps.Add(pushStep);
                 }
 
-                // Phase 2: Non-deterministic midpoint transition ε / ε / ε from s to f
+                // Phase 2: Midpoint transition 3: ε/ε/ε from s to f
+                string remAtMid = input.Substring(half);
+                string midRemText = remAtMid.Length > 0 ? remAtMid : "ε";
+                string midStackText = FormatStack(stack);
+
                 SimulationStep epsStep = new SimulationStep();
                 epsStep.StepIndex = stepCounter++;
                 epsStep.State = "f";
-                string remAtMid = input.Substring(half);
-                epsStep.RemainingInput = remAtMid.Length > 0 ? remAtMid : "ε";
-                epsStep.StackContent = FormatStack(stack);
-                epsStep.TransitionApplied = "ε / ε / ε";
+                epsStep.RemainingInput = midRemText;
+                epsStep.StackContent = midStackText;
+                epsStep.TransitionApplied = "3: ε/ε/ε";
                 epsStep.TransitionType = ActiveTransition.Transition_Eps;
-                epsStep.ActionDescription = "Punto medio alcanzado. Transición espontánea ε/ε/ε de 's' a 'f' para iniciar fase de comparación.";
+                epsStep.InstantaneousDesc = string.Format("[[f, {0}, {1}]]", midRemText, midStackText);
+                epsStep.ActionDescription = "Entrada: ε | Sale: ε | Entra: ε (mitad alcanzada, pasa a estado f).";
                 result.Steps.Add(epsStep);
 
-                // Phase 3: In state f, read second half and pop matching symbols
-                bool errorOccurred = false;
+                // Phase 3: State f — read second half (w^R) and pop matching symbols
                 for (int i = half; i < len; i++)
                 {
                     char c = input[i];
                     if (stack.Count == 0)
                     {
-                        // Stack underflow
+                        string rem = input.Substring(i);
                         SimulationStep failStep = new SimulationStep();
                         failStep.StepIndex = stepCounter++;
                         failStep.State = "f";
-                        string remaining = input.Substring(i);
-                        failStep.RemainingInput = remaining;
+                        failStep.RemainingInput = rem;
                         failStep.StackContent = "ε";
                         failStep.TransitionApplied = "Bloqueo";
-                        failStep.ActionDescription = string.Format("Error: Símbolo '{0}' por leer, pero la pila está vacía.", c);
+                        failStep.InstantaneousDesc = string.Format("[[f, {0}, ε]]", rem);
+                        failStep.ActionDescription = string.Format("Sin transición: lee '{0}', pero la pila está vacía.", c);
                         failStep.TransitionType = ActiveTransition.None;
                         failStep.IsAccepted = false;
                         result.Steps.Add(failStep);
-                        errorOccurred = true;
-                        break;
+
+                        result.IsAccepted = false;
+                        result.FinalMessage = "Cadena rechazada";
+                        result.DetailedExplanation = "La pila se vació antes de terminar de leer la cadena.";
+                        return result;
                     }
 
                     char top = stack[0];
                     if (c == top)
                     {
-                        // Match! Pop from stack
                         stack.RemoveAt(0);
+                        string remaining = input.Substring(i + 1);
+                        string remText = remaining.Length > 0 ? remaining : "ε";
+                        string stackText = FormatStack(stack);
 
                         SimulationStep matchStep = new SimulationStep();
                         matchStep.StepIndex = stepCounter++;
                         matchStep.State = "f";
-                        string remaining = input.Substring(i + 1);
-                        matchStep.RemainingInput = remaining.Length > 0 ? remaining : "ε";
-                        matchStep.StackContent = FormatStack(stack);
+                        matchStep.RemainingInput = remText;
+                        matchStep.StackContent = stackText;
+                        matchStep.InstantaneousDesc = string.Format("[[f, {0}, {1}]]", remText, stackText);
 
                         if (c == 'a')
                         {
-                            matchStep.TransitionApplied = "a / a / ε";
+                            matchStep.TransitionApplied = "5: a/a/ε";
                             matchStep.TransitionType = ActiveTransition.LoopF_A;
                         }
                         else
                         {
-                            matchStep.TransitionApplied = "b / b / ε";
+                            matchStep.TransitionApplied = "4: b/b/ε";
                             matchStep.TransitionType = ActiveTransition.LoopF_B;
                         }
 
-                        matchStep.ActionDescription = string.Format("Lee '{0}', coincide con el tope de la pila '{1}', desapila '{1}'.", c, top);
+                        bool isFinalAccept = (i == len - 1 && stack.Count == 0);
+                        if (isFinalAccept)
+                        {
+                            matchStep.ActionDescription = string.Format("Entrada: {0} | Sale: {0} | Entra: ε. Alcanza [[f, ε, ε]], f ∈ F.", c);
+                            matchStep.IsAccepted = true;
+                        }
+                        else
+                        {
+                            matchStep.ActionDescription = string.Format("Entrada: {0} | Sale: {0} | Entra: ε (coincide con tope).", c);
+                        }
+
                         result.Steps.Add(matchStep);
                     }
                     else
                     {
-                        // Mismatch!
+                        string remaining = input.Substring(i);
+                        string stackText = FormatStack(stack);
                         SimulationStep mismatchStep = new SimulationStep();
                         mismatchStep.StepIndex = stepCounter++;
                         mismatchStep.State = "f";
-                        string remaining = input.Substring(i);
                         mismatchStep.RemainingInput = remaining;
-                        mismatchStep.StackContent = FormatStack(stack);
+                        mismatchStep.StackContent = stackText;
                         mismatchStep.TransitionApplied = "Bloqueo";
-                        mismatchStep.ActionDescription = string.Format("Discrepancia: Se lee '{0}' pero el tope de la pila es '{1}'. No existe transición válida.", c, top);
+                        mismatchStep.InstantaneousDesc = string.Format("[[f, {0}, {1}]]", remaining, stackText);
+                        mismatchStep.ActionDescription = string.Format("Discrepancia: lee '{0}' pero el tope de pila es '{1}'. No hay transición.", c, top);
                         mismatchStep.TransitionType = ActiveTransition.None;
                         mismatchStep.IsAccepted = false;
                         result.Steps.Add(mismatchStep);
 
                         result.IsAccepted = false;
                         result.FinalMessage = "Cadena rechazada";
-                        result.DetailedExplanation = string.Format("La cadena tiene longitud par ({0}), pero no es un palíndromo simétrico (w != w^R). En la posición {1}, se leyó '{2}' mientras que el tope de la pila esperaba '{3}'.", len, i + 1, c, top);
+                        result.DetailedExplanation = string.Format(
+                            "No existe cálculo que alcance [[f, ε, ε]]: en la posición {0} se lee '{1}' pero el tope de la pila es '{2}' (no cumple w w^R).",
+                            i + 1, c, top);
                         return result;
                     }
                 }
 
-                if (!errorOccurred)
+                if (stack.Count == 0)
                 {
-                    if (stack.Count == 0)
-                    {
-                        SimulationStep finalStep = new SimulationStep();
-                        finalStep.StepIndex = stepCounter++;
-                        finalStep.State = "f";
-                        finalStep.RemainingInput = "ε";
-                        finalStep.StackContent = "ε";
-                        finalStep.TransitionApplied = "Aceptación";
-                        finalStep.ActionDescription = "Cadena aceptada: toda la entrada fue procesada, la pila quedó vacía y el autómata finalizó en el estado de aceptación 'f'.";
-                        finalStep.TransitionType = ActiveTransition.None;
-                        finalStep.IsAccepted = true;
-                        result.Steps.Add(finalStep);
-
-                        result.IsAccepted = true;
-                        result.FinalMessage = "Cadena aceptada";
-                        result.DetailedExplanation = string.Format("¡Cadena aceptada! La cadena \"{0}\" tiene longitud par ({1}) y cumple con la forma w w^R. La primera mitad fue apilada y la segunda mitad coincidió exactamente en orden inverso.", input, len);
-                        return result;
-                    }
-                    else
-                    {
-                        SimulationStep failStep = new SimulationStep();
-                        failStep.StepIndex = stepCounter++;
-                        failStep.State = "f";
-                        failStep.RemainingInput = "ε";
-                        failStep.StackContent = FormatStack(stack);
-                        failStep.TransitionApplied = "Rechazo";
-                        failStep.ActionDescription = "La entrada terminó pero la pila aún contiene símbolos.";
-                        failStep.TransitionType = ActiveTransition.None;
-                        failStep.IsAccepted = false;
-                        result.Steps.Add(failStep);
-
-                        result.IsAccepted = false;
-                        result.FinalMessage = "Cadena rechazada";
-                        result.DetailedExplanation = "La cadena fue consumida pero la pila no quedó vacía.";
-                        return result;
-                    }
+                    result.IsAccepted = true;
+                    result.FinalMessage = "Cadena aceptada";
+                    result.DetailedExplanation = string.Format(
+                        "[[s, {0}, ε]] ⊢*_M [[f, ε, ε]] con f ∈ F. La cadena \"{0}\" tiene longitud par ({1}) y forma w w^R (w = \"{2}\").",
+                        input, len, input.Substring(0, half));
+                    return result;
                 }
             }
             else
             {
-                // Odd length: (e.g. "aba", "a", "abbba")
-                // Cannot be a member of L = { w w^R } because even length is strictly required.
-                int k = len / 2; // integer division: floor
+                // Odd length: cannot reach [[f, ε, ε]]
+                int k = len / 2;
 
-                // Push first k symbols
                 for (int i = 0; i < k; i++)
                 {
                     char c = input[i];
                     stack.Insert(0, c);
+                    string remaining = input.Substring(i + 1);
+                    string stackText = FormatStack(stack);
 
                     SimulationStep pushStep = new SimulationStep();
                     pushStep.StepIndex = stepCounter++;
                     pushStep.State = "s";
-                    string remaining = input.Substring(i + 1);
                     pushStep.RemainingInput = remaining;
-                    pushStep.StackContent = FormatStack(stack);
+                    pushStep.StackContent = stackText;
+                    pushStep.InstantaneousDesc = string.Format("[[s, {0}, {1}]]", remaining, stackText);
 
                     if (c == 'a')
                     {
-                        pushStep.TransitionApplied = "a / ε / a";
+                        pushStep.TransitionApplied = "1: a/ε/a";
                         pushStep.TransitionType = ActiveTransition.LoopS_A;
                     }
                     else
                     {
-                        pushStep.TransitionApplied = "b / ε / b";
+                        pushStep.TransitionApplied = "2: b/ε/b";
                         pushStep.TransitionType = ActiveTransition.LoopS_B;
                     }
 
-                    pushStep.ActionDescription = string.Format("Lee '{0}', apila '{0}' en la pila.", c);
+                    pushStep.ActionDescription = string.Format("Entrada: {0} | Sale: ε | Entra: {0}.", c);
                     result.Steps.Add(pushStep);
                 }
 
-                // Try epsilon transition to f
+                // Transition 3: ε/ε/ε to f
+                string remMid = input.Substring(k);
+                string midStack = FormatStack(stack);
                 SimulationStep epsStep = new SimulationStep();
                 epsStep.StepIndex = stepCounter++;
                 epsStep.State = "f";
-                string remAtMid = input.Substring(k);
-                epsStep.RemainingInput = remAtMid;
-                epsStep.StackContent = FormatStack(stack);
-                epsStep.TransitionApplied = "ε / ε / ε";
+                epsStep.RemainingInput = remMid;
+                epsStep.StackContent = midStack;
+                epsStep.TransitionApplied = "3: ε/ε/ε";
                 epsStep.TransitionType = ActiveTransition.Transition_Eps;
-                epsStep.ActionDescription = "Intento de transición al estado 'f' en el centro aproximado.";
+                epsStep.InstantaneousDesc = string.Format("[[f, {0}, {1}]]", remMid, midStack);
+                epsStep.ActionDescription = "Entrada: ε | Sale: ε | Entra: ε (pasa a estado f).";
                 result.Steps.Add(epsStep);
 
-                // In state f, pop as many as possible
                 for (int i = k; i < len; i++)
                 {
                     char c = input[i];
                     if (stack.Count == 0)
                     {
+                        string remaining = input.Substring(i);
                         SimulationStep failStep = new SimulationStep();
                         failStep.StepIndex = stepCounter++;
                         failStep.State = "f";
-                        string remaining = input.Substring(i);
                         failStep.RemainingInput = remaining;
                         failStep.StackContent = "ε";
-                        failStep.TransitionApplied = "Bloqueo (Pila Vacía)";
-                        failStep.ActionDescription = string.Format("Fallo: Queda '{0}' por leer, pero la pila se ha vaciado.", remaining);
+                        failStep.TransitionApplied = "Bloqueo";
+                        failStep.InstantaneousDesc = string.Format("[[f, {0}, ε]]", remaining);
+                        failStep.ActionDescription = string.Format("Pila vacía mientras resta '{0}' por leer. Se detiene.", remaining);
                         failStep.TransitionType = ActiveTransition.None;
                         failStep.IsAccepted = false;
                         result.Steps.Add(failStep);
@@ -387,36 +375,42 @@ namespace AutomataPilaPalindromos
                     if (c == top)
                     {
                         stack.RemoveAt(0);
+                        string remaining = input.Substring(i + 1);
+                        string remText = remaining.Length > 0 ? remaining : "ε";
+                        string stackText = FormatStack(stack);
+
                         SimulationStep matchStep = new SimulationStep();
                         matchStep.StepIndex = stepCounter++;
                         matchStep.State = "f";
-                        string remaining = input.Substring(i + 1);
-                        matchStep.RemainingInput = remaining.Length > 0 ? remaining : "ε";
-                        matchStep.StackContent = FormatStack(stack);
+                        matchStep.RemainingInput = remText;
+                        matchStep.StackContent = stackText;
+                        matchStep.InstantaneousDesc = string.Format("[[f, {0}, {1}]]", remText, stackText);
 
                         if (c == 'a')
                         {
-                            matchStep.TransitionApplied = "a / a / ε";
+                            matchStep.TransitionApplied = "5: a/a/ε";
                             matchStep.TransitionType = ActiveTransition.LoopF_A;
                         }
                         else
                         {
-                            matchStep.TransitionApplied = "b / b / ε";
+                            matchStep.TransitionApplied = "4: b/b/ε";
                             matchStep.TransitionType = ActiveTransition.LoopF_B;
                         }
-                        matchStep.ActionDescription = string.Format("Lee '{0}', coincide con tope '{1}', desapila.", c, top);
+                        matchStep.ActionDescription = string.Format("Entrada: {0} | Sale: {0} | Entra: ε.", c);
                         result.Steps.Add(matchStep);
                     }
                     else
                     {
+                        string remaining = input.Substring(i);
+                        string stackText = FormatStack(stack);
                         SimulationStep mismatchStep = new SimulationStep();
                         mismatchStep.StepIndex = stepCounter++;
                         mismatchStep.State = "f";
-                        string remaining = input.Substring(i);
                         mismatchStep.RemainingInput = remaining;
-                        mismatchStep.StackContent = FormatStack(stack);
+                        mismatchStep.StackContent = stackText;
                         mismatchStep.TransitionApplied = "Bloqueo";
-                        mismatchStep.ActionDescription = string.Format("Discrepancia: Se lee '{0}' pero el tope de la pila es '{1}'.", c, top);
+                        mismatchStep.InstantaneousDesc = string.Format("[[f, {0}, {1}]]", remaining, stackText);
+                        mismatchStep.ActionDescription = string.Format("Discrepancia: lee '{0}' pero tope es '{1}'. Se detiene.", c, top);
                         mismatchStep.TransitionType = ActiveTransition.None;
                         mismatchStep.IsAccepted = false;
                         result.Steps.Add(mismatchStep);
@@ -426,7 +420,9 @@ namespace AutomataPilaPalindromos
 
                 result.IsAccepted = false;
                 result.FinalMessage = "Cadena rechazada";
-                result.DetailedExplanation = string.Format("La cadena \"{0}\" tiene longitud IMPAR ({1} símbolos). El lenguaje de palíndromos w w^R requiere estrictamente un número PAR de símbolos (longitud = 2n).", input, len);
+                result.DetailedExplanation = string.Format(
+                    "La cadena \"{0}\" tiene longitud IMPAR ({1} símbolos). Ningún cálculo puede alcanzar [[f, ε, ε]] porque w w^R exige longitud par.",
+                    input, len);
             }
 
             return result;

@@ -92,7 +92,10 @@ Si desea recompilar el ejecutable desde la consola de Windows:
    de Windows y generará nuevamente "SimuladorAutomataPila.exe".
 
 
-5. INTEGRANTES DEL EQUIPO
+5. INTEGRANTES DEL EQUIPO (3er Semestre - Lic. en Ingeniería de Software, LIS)
 --------------------------------------------------------------------------------
-Consulte el archivo "INTEGRANTES.txt" incluido en este paquete.
+1. Azul Anelliese Gonzales Cardeña
+2. Emilio Arellano
+3. Felipe de Jesus Pacheco Cervantes
+4. Kevin Enrique Morales Bautista
 ================================================================================

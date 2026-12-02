@@ -102,6 +102,11 @@ El script utiliza el compilador nativo de Windows (`csc.exe`) y produce de nuevo
 
 ---
 
-## 👥 Integrantes del Equipo
+## 👥 Integrantes del Equipo (3er Semestre — Licenciatura en Ingeniería de Software, LIS)
 
-Consultar el archivo [`INTEGRANTES.txt`](file:///c:/Users/Kevin/.gemini/antigravity/scratch/PROYECTOFINAL_TEORIA/INTEGRANTES.txt).
+1. **Azul Anelliese Gonzales Cardeña**
+2. **Emilio Arellano**
+3. **Felipe de Jesus Pacheco Cervantes**
+4. **Kevin Enrique Morales Bautista**
+
+Consultar también [`INTEGRANTES.txt`](file:///c:/Users/Kevin/.gemini/antigravity/scratch/PROYECTOFINAL_TEORIA/INTEGRANTES.txt).

@@ -12,7 +12,7 @@ namespace AutomataPilaPalindromos
             try
             {
                 MainForm form = new MainForm();
-                form.Size = new Size(1180, 800);
+                form.Size = new Size(1240, 820);
                 form.Show();
                 Application.DoEvents();
 
@@ -34,8 +34,8 @@ namespace AutomataPilaPalindromos
                 bmpMid.Save("capturas/screenshot_midstep.png", System.Drawing.Imaging.ImageFormat.Png);
                 bmpMid.Dispose();
 
-                // Finish "abba"
-                for (int i = 0; i < 4; i++)
+                // Finish "abba" (6 steps total, matching slide Page 15)
+                for (int i = 0; i < 3; i++)
                 {
                     form.StepForward();
                     Application.DoEvents();
@@ -47,7 +47,7 @@ namespace AutomataPilaPalindromos
 
                 // Rejected "aba"
                 form.SetInput("aba");
-                for (int i = 0; i < 5; i++)
+                for (int i = 0; i < 4; i++)
                 {
                     form.StepForward();
                     Application.DoEvents();

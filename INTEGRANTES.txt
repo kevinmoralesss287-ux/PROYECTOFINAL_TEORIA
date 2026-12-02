@@ -1,9 +1,7 @@
 ========================================================================
 UNIVERSIDAD AUTÓNOMA DE YUCATÁN (UADY)
 FACULTAD DE MATEMÁTICAS
-Licenciatura en Ciencias de la Computación
-Licenciatura en Ingeniería en Computación
-Licenciatura en Ingeniería de Software
+Licenciatura en Ingeniería de Software (LIS) — 3er Semestre
 
 TEORÍA DE LA COMPUTACIÓN (Agosto – Diciembre 2026)
 PROYECTO FINAL: SIMULADOR DE AUTÓMATA DE PILA
@@ -13,13 +11,10 @@ Lenguaje: Palíndromos con número par de símbolos en el alfabeto {a, b}
 
 INTEGRANTES DEL EQUIPO:
 ------------------------------------------------------------------------
-1. [Nombre Completo del Integrante 1] - [Matrícula / Carrera]
-2. [Nombre Completo del Integrante 2] - [Matrícula / Carrera]
-3. [Nombre Completo del Integrante 3] - [Matrícula / Carrera]
-4. [Nombre Completo del Integrante 4] - [Matrícula / Carrera]
-
-(Nota: Editar este archivo para colocar los nombres completos de los
-integrantes de su equipo antes de subir el archivo .ZIP a la plataforma EnLinea)
+1. Azul Anelliese Gonzales Cardeña      — 3er Semestre, LIS
+2. Emilio Arellano                      — 3er Semestre, LIS
+3. Felipe de Jesus Pacheco Cervantes    — 3er Semestre, LIS
+4. Kevin Enrique Morales Bautista       — 3er Semestre, LIS
 
 FECHA DE ENTREGA: Jueves 3 de diciembre de 2026, hasta las 23:59 hrs.
 REVISIÓN: Martes 8 de diciembre de 2026, de 12:00 a 13:30 hrs en Sala H2.
