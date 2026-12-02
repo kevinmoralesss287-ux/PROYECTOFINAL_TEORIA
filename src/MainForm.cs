@@ -8,18 +8,25 @@ namespace AutomataPilaPalindromos
 {
     public class MainForm : Form
     {
-        // Proyecto Nácar Palette
-        private static readonly Color BgAbyssal = Color.FromArgb(3, 9, 15);             // #03090F
-        private static readonly Color BgSurface = Color.FromArgb(5, 13, 20);            // #050D14
-        private static readonly Color BgPanel = Color.FromArgb(7, 19, 29);              // #07131D
-        private static readonly Color BgCard = Color.FromArgb(12, 28, 42);              // #0C1C2A
-        private static readonly Color BgCardHeader = Color.FromArgb(9, 23, 36);         // #091724
-        private static readonly Color BorderLine = Color.FromArgb(26, 56, 76);          // #1A384C
-        private static readonly Color TextPrimary = Color.FromArgb(255, 255, 255);      // #FFFFFF
-        private static readonly Color TextMuted = Color.FromArgb(216, 236, 246);        // #D8ECF6
-        private static readonly Color AccentCyan = Color.FromArgb(124, 224, 244);       // #7CE0F4
-        private static readonly Color AccentNacreLight = Color.FromArgb(184, 236, 255); // #B8ECFF
-        private static readonly Color AccentNacreDeep = Color.FromArgb(86, 200, 224);   // #56C8E0
+        // Ultra-Luxury Bioluminescent Palette (inspired by MEDICATION_DEMO_V1)
+        private static readonly Color BgObsidian = Color.FromArgb(3, 7, 18);            // #030712
+        private static readonly Color BgSurface = Color.FromArgb(7, 15, 30);            // #070f1e
+        private static readonly Color BgCard = Color.FromArgb(10, 20, 36);              // #0a1424
+        private static readonly Color BgCardAlt = Color.FromArgb(13, 25, 46);           // #0d192e
+        private static readonly Color BorderGlass = Color.FromArgb(32, 68, 102);        // rgba(56,189,248,0.22)
+
+        private static readonly Color TextMain = Color.FromArgb(248, 250, 252);         // #f8fafc
+        private static readonly Color TextMuted = Color.FromArgb(148, 163, 184);        // #94a3b8
+
+        private static readonly Color CyanBright = Color.FromArgb(0, 242, 254);         // #00f2fe
+        private static readonly Color Cyan = Color.FromArgb(56, 189, 248);              // #38bdf8
+        private static readonly Color Teal = Color.FromArgb(45, 212, 191);              // #2dd4bf
+        private static readonly Color Emerald = Color.FromArgb(16, 185, 129);           // #10b981
+        private static readonly Color EmeraldGlow = Color.FromArgb(52, 211, 153);       // #34d399
+        private static readonly Color Indigo = Color.FromArgb(99, 102, 241);            // #6366f1
+        private static readonly Color Purple = Color.FromArgb(192, 132, 252);           // #c084fc
+        private static readonly Color Rose = Color.FromArgb(244, 63, 94);               // #f43f5e
+        private static readonly Color RoseGlow = Color.FromArgb(251, 113, 133);         // #fb7185
 
         // UI Controls
         private Panel panelHeader;
@@ -49,7 +56,13 @@ namespace AutomataPilaPalindromos
         private PictureBox picStack;
 
         private Panel panelBottom;
-        private Label lblStatusBanner;
+        private Panel bannerBox;
+        private string bannerText = "LISTO PARA INICIAR SIMULACIÓN";
+        private Color bannerGradStart = Color.FromArgb(15, 30, 54);
+        private Color bannerGradEnd = Color.FromArgb(24, 34, 68);
+        private Color bannerBorderCol = Color.FromArgb(56, 189, 248);
+        private Color bannerTextCol = Color.FromArgb(248, 250, 252);
+
         private Label lblExplanation;
         private Label lblKeyHints;
 
@@ -79,27 +92,48 @@ namespace AutomataPilaPalindromos
             this.Size = new Size(1240, 820);
             this.MinimumSize = new Size(1020, 700);
             this.StartPosition = FormStartPosition.CenterScreen;
-            this.BackColor = BgAbyssal;
-            this.ForeColor = TextPrimary;
+            this.BackColor = BgObsidian;
+            this.ForeColor = TextMain;
             this.Font = new Font("Segoe UI", 9.5f, FontStyle.Regular);
 
             // ==========================================
-            // HEADER PANEL
+            // HEADER PANEL (Multi-Color Spectrum Top Bar + Brand Mark)
             // ==========================================
             panelHeader = new Panel();
             panelHeader.Dock = DockStyle.Top;
-            panelHeader.Height = 72;
+            panelHeader.Height = 76;
             panelHeader.BackColor = BgSurface;
             panelHeader.Padding = new Padding(24, 12, 24, 12);
             panelHeader.Paint += (s, e) =>
             {
-                using (LinearGradientBrush topRule = new LinearGradientBrush(
-                    new Point(0, 0), new Point(panelHeader.Width, 0),
-                    Color.FromArgb(255, 255, 255), AccentNacreDeep))
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                // 3px Multi-color EKG spectrum bar across top
+                using (LinearGradientBrush spectrum = new LinearGradientBrush(
+                    new Point(0, 0), new Point(panelHeader.Width, 0), CyanBright, RoseGlow))
                 {
-                    e.Graphics.FillRectangle(topRule, 0, 0, panelHeader.Width, 2);
+                    ColorBlend cb = new ColorBlend();
+                    cb.Positions = new float[] { 0f, 0.35f, 0.7f, 1f };
+                    cb.Colors = new Color[] { CyanBright, EmeraldGlow, Purple, RoseGlow };
+                    spectrum.InterpolationColors = cb;
+                    e.Graphics.FillRectangle(spectrum, 0, 0, panelHeader.Width, 3);
                 }
-                using (Pen p = new Pen(BorderLine, 1))
+
+                // Brand Mark square (CyanBright -> Emerald gradient)
+                Rectangle brandR = new Rectangle(22, 16, 44, 44);
+                using (LinearGradientBrush bGrad = new LinearGradientBrush(brandR, CyanBright, Emerald, 135f))
+                {
+                    e.Graphics.FillRectangle(bGrad, brandR);
+                }
+                using (Font bf = new Font("Segoe UI", 14f, FontStyle.Bold))
+                using (SolidBrush bTxt = new SolidBrush(BgObsidian))
+                {
+                    StringFormat sf = new StringFormat();
+                    sf.Alignment = StringAlignment.Center;
+                    sf.LineAlignment = StringAlignment.Center;
+                    e.Graphics.DrawString("AP", bf, bTxt, brandR, sf);
+                }
+
+                using (Pen p = new Pen(BorderGlass, 1))
                 {
                     e.Graphics.DrawLine(p, 0, panelHeader.Height - 1, panelHeader.Width, panelHeader.Height - 1);
                 }
@@ -107,29 +141,29 @@ namespace AutomataPilaPalindromos
 
             lblHeaderBadge = new Label();
             lblHeaderBadge.Text = "UADY  •  FACULTAD DE MATEMÁTICAS  •  TEORÍA DE LA COMPUTACIÓN (LIS)";
-            lblHeaderBadge.ForeColor = AccentCyan;
+            lblHeaderBadge.ForeColor = Cyan;
             lblHeaderBadge.Font = new Font("Consolas", 8.5f, FontStyle.Bold);
             lblHeaderBadge.AutoSize = true;
-            lblHeaderBadge.Location = new Point(24, 13);
+            lblHeaderBadge.Location = new Point(78, 15);
 
             lblHeaderSub = new Label();
             lblHeaderSub.Text = "Simulador del Autómata de Pila: Palíndromos Pares  L = { w wᴿ | w ∈ {a, b}* }";
-            lblHeaderSub.ForeColor = TextPrimary;
+            lblHeaderSub.ForeColor = TextMain;
             lblHeaderSub.Font = new Font("Segoe UI", 12.5f, FontStyle.Bold);
             lblHeaderSub.AutoSize = true;
-            lblHeaderSub.Location = new Point(24, 33);
+            lblHeaderSub.Location = new Point(78, 35);
 
             btnAbout = new Button();
             btnAbout.Text = "Integrantes del Equipo";
             btnAbout.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
-            btnAbout.ForeColor = AccentNacreLight;
-            btnAbout.BackColor = BgCard;
+            btnAbout.ForeColor = Cyan;
+            btnAbout.BackColor = Color.FromArgb(15, 30, 54);
             btnAbout.FlatStyle = FlatStyle.Flat;
-            btnAbout.FlatAppearance.BorderColor = BorderLine;
-            btnAbout.FlatAppearance.MouseOverBackColor = Color.FromArgb(18, 44, 66);
-            btnAbout.Size = new Size(170, 36);
+            btnAbout.FlatAppearance.BorderColor = Cyan;
+            btnAbout.FlatAppearance.MouseOverBackColor = Color.FromArgb(22, 46, 80);
+            btnAbout.Size = new Size(175, 36);
             btnAbout.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnAbout.Location = new Point(this.ClientSize.Width - 194, 17);
+            btnAbout.Location = new Point(this.ClientSize.Width - 199, 19);
             btnAbout.Cursor = Cursors.Hand;
             btnAbout.Click += BtnAbout_Click;
 
@@ -138,17 +172,17 @@ namespace AutomataPilaPalindromos
             panelHeader.Controls.Add(btnAbout);
 
             // ==========================================
-            // INPUT & CONTROLS PANEL (Clean, no unnecessary presets)
+            // INPUT & CONTROLS PANEL (Colorful Gradient Buttons)
             // ==========================================
             panelInput = new Panel();
             panelInput.Dock = DockStyle.Top;
-            panelInput.Height = 102;
-            panelInput.BackColor = BgPanel;
+            panelInput.Height = 104;
+            panelInput.BackColor = BgObsidian;
             panelInput.Padding = new Padding(20, 12, 20, 12);
 
             panelInput.Paint += (s, e) =>
             {
-                using (Pen p = new Pen(BorderLine, 1))
+                using (Pen p = new Pen(BorderGlass, 1))
                 {
                     e.Graphics.DrawLine(p, 0, panelInput.Height - 1, panelInput.Width, panelInput.Height - 1);
                 }
@@ -157,7 +191,7 @@ namespace AutomataPilaPalindromos
             lblCadena = new Label();
             lblCadena.Text = "Cadena w:";
             lblCadena.Font = new Font("Segoe UI", 10.5f, FontStyle.Bold);
-            lblCadena.ForeColor = AccentNacreLight;
+            lblCadena.ForeColor = TextMain;
             lblCadena.AutoSize = true;
             lblCadena.Location = new Point(24, 15);
 
@@ -165,10 +199,12 @@ namespace AutomataPilaPalindromos
             txtInputWrapper.Location = new Point(108, 10);
             txtInputWrapper.Size = new Size(270, 32);
             txtInputWrapper.BackColor = BgCard;
-            txtInputWrapper.Padding = new Padding(6, 4, 6, 4);
+            txtInputWrapper.Padding = new Padding(8, 4, 8, 4);
             txtInputWrapper.Paint += (s, e) =>
             {
-                using (Pen p = new Pen(Color.FromArgb(56, 130, 165), 1))
+                using (LinearGradientBrush bGrad = new LinearGradientBrush(
+                    new Point(0, 0), new Point(txtInputWrapper.Width, 0), Cyan, Purple))
+                using (Pen p = new Pen(bGrad, 1.5f))
                 {
                     e.Graphics.DrawRectangle(p, 0, 0, txtInputWrapper.Width - 1, txtInputWrapper.Height - 1);
                 }
@@ -178,14 +214,15 @@ namespace AutomataPilaPalindromos
             txtInput.Dock = DockStyle.Fill;
             txtInput.BorderStyle = BorderStyle.None;
             txtInput.Font = new Font("Consolas", 13.5f, FontStyle.Bold);
-            txtInput.ForeColor = TextPrimary;
+            txtInput.ForeColor = CyanBright;
             txtInput.BackColor = BgCard;
             txtInput.KeyPress += TxtInput_KeyPress;
             txtInputWrapper.Controls.Add(txtInput);
 
-            btnAddA = CreatePillButton("a", 388, 10, 38, 32, (s, e) => { txtInput.AppendText("a"); txtInput.Focus(); });
-            btnAddB = CreatePillButton("b", 432, 10, 38, 32, (s, e) => { txtInput.AppendText("b"); txtInput.Focus(); });
-            btnAddEps = CreatePillButton("ε", 476, 10, 48, 32, (s, e) => { txtInput.Text = "ε"; txtInput.Focus(); });
+            // Color-coded quick symbol buttons
+            btnAddA = CreateColorButton("a", 388, 10, 38, 32, Cyan, Color.FromArgb(12, 34, 58), (s, e) => { txtInput.AppendText("a"); txtInput.Focus(); });
+            btnAddB = CreateColorButton("b", 432, 10, 38, 32, Purple, Color.FromArgb(34, 20, 58), (s, e) => { txtInput.AppendText("b"); txtInput.Focus(); });
+            btnAddEps = CreateColorButton("ε", 476, 10, 48, 32, EmeraldGlow, Color.FromArgb(10, 44, 42), (s, e) => { txtInput.Text = "ε"; txtInput.Focus(); });
 
             lblSpeed = new Label();
             lblSpeed.Text = "Velocidad:";
@@ -198,7 +235,7 @@ namespace AutomataPilaPalindromos
             cboSpeed.DropDownStyle = ComboBoxStyle.DropDownList;
             cboSpeed.FlatStyle = FlatStyle.Flat;
             cboSpeed.BackColor = BgCard;
-            cboSpeed.ForeColor = TextPrimary;
+            cboSpeed.ForeColor = TextMain;
             cboSpeed.Items.AddRange(new object[] { "Lenta (1.2s)", "Normal (0.7s)", "Rápida (0.3s)" });
             cboSpeed.SelectedIndex = 1;
             cboSpeed.Size = new Size(125, 28);
@@ -210,82 +247,55 @@ namespace AutomataPilaPalindromos
                 else autoStepTimer.Interval = 320;
             };
 
-            // Row 2 of panelInput: Action Buttons
+            // Row 2: Gradient Action Buttons
             btnStartAuto = new Button();
             btnStartAuto.Text = "▶  Iniciar Simulación";
             btnStartAuto.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
-            btnStartAuto.BackColor = AccentCyan;
-            btnStartAuto.ForeColor = Color.FromArgb(4, 16, 24);
             btnStartAuto.FlatStyle = FlatStyle.Flat;
             btnStartAuto.FlatAppearance.BorderSize = 0;
-            btnStartAuto.Size = new Size(170, 36);
+            btnStartAuto.Size = new Size(174, 38);
             btnStartAuto.Location = new Point(24, 54);
             btnStartAuto.Cursor = Cursors.Hand;
             btnStartAuto.Paint += (s, e) =>
             {
                 Rectangle r = btnStartAuto.ClientRectangle;
-                using (LinearGradientBrush nacre = new LinearGradientBrush(
+                using (LinearGradientBrush grad = new LinearGradientBrush(
                     new Point(0, 0), new Point(r.Width, 0),
-                    Color.FromArgb(240, 252, 255), AccentNacreDeep))
+                    isAutoPlaying ? Color.FromArgb(251, 191, 36) : CyanBright,
+                    isAutoPlaying ? RoseGlow : Emerald))
                 {
-                    e.Graphics.FillRectangle(nacre, r);
+                    e.Graphics.FillRectangle(grad, r);
                 }
                 TextRenderer.DrawText(e.Graphics, btnStartAuto.Text, btnStartAuto.Font, r,
-                    Color.FromArgb(4, 16, 24), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+                    BgObsidian, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
             };
             btnStartAuto.Click += BtnStartAuto_Click;
 
-            btnStepBack = new Button();
-            btnStepBack.Text = "⏮  Paso Anterior";
-            btnStepBack.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
-            btnStepBack.BackColor = BgCard;
-            btnStepBack.ForeColor = TextMuted;
-            btnStepBack.FlatStyle = FlatStyle.Flat;
-            btnStepBack.FlatAppearance.BorderColor = BorderLine;
-            btnStepBack.FlatAppearance.MouseOverBackColor = Color.FromArgb(18, 42, 62);
-            btnStepBack.Size = new Size(135, 36);
-            btnStepBack.Location = new Point(202, 54);
-            btnStepBack.Cursor = Cursors.Hand;
-            btnStepBack.Click += BtnStepBack_Click;
+            btnStepBack = CreateColorButton("⏮  Paso Anterior", 206, 54, 138, 38, Cyan, Color.FromArgb(12, 28, 50), BtnStepBack_Click);
 
             btnStepByStep = new Button();
             btnStepByStep.Text = "Paso a Paso  [Enter]";
             btnStepByStep.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
-            btnStepByStep.BackColor = Color.FromArgb(14, 38, 56);
-            btnStepByStep.ForeColor = TextPrimary;
             btnStepByStep.FlatStyle = FlatStyle.Flat;
-            btnStepByStep.FlatAppearance.BorderColor = AccentNacreDeep;
-            btnStepByStep.FlatAppearance.MouseOverBackColor = Color.FromArgb(20, 56, 82);
-            btnStepByStep.Size = new Size(168, 36);
-            btnStepByStep.Location = new Point(345, 54);
+            btnStepByStep.FlatAppearance.BorderSize = 0;
+            btnStepByStep.Size = new Size(172, 38);
+            btnStepByStep.Location = new Point(352, 54);
             btnStepByStep.Cursor = Cursors.Hand;
+            btnStepByStep.Paint += (s, e) =>
+            {
+                Rectangle r = btnStepByStep.ClientRectangle;
+                using (LinearGradientBrush grad = new LinearGradientBrush(
+                    new Point(0, 0), new Point(r.Width, 0), Indigo, Purple))
+                {
+                    e.Graphics.FillRectangle(grad, r);
+                }
+                TextRenderer.DrawText(e.Graphics, btnStepByStep.Text, btnStepByStep.Font, r,
+                    Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+            };
             btnStepByStep.Click += BtnStepByStep_Click;
 
-            btnReset = new Button();
-            btnReset.Text = "↺  Nueva Cadena";
-            btnReset.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
-            btnReset.BackColor = BgCard;
-            btnReset.ForeColor = TextMuted;
-            btnReset.FlatStyle = FlatStyle.Flat;
-            btnReset.FlatAppearance.BorderColor = BorderLine;
-            btnReset.FlatAppearance.MouseOverBackColor = Color.FromArgb(18, 42, 62);
-            btnReset.Size = new Size(140, 36);
-            btnReset.Location = new Point(521, 54);
-            btnReset.Cursor = Cursors.Hand;
-            btnReset.Click += BtnReset_Click;
-
-            btnExit = new Button();
-            btnExit.Text = "✕  Salir (X)";
-            btnExit.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
-            btnExit.BackColor = Color.FromArgb(42, 16, 24);
-            btnExit.ForeColor = Color.FromArgb(253, 164, 175);
-            btnExit.FlatStyle = FlatStyle.Flat;
-            btnExit.FlatAppearance.BorderColor = Color.FromArgb(127, 41, 56);
-            btnExit.FlatAppearance.MouseOverBackColor = Color.FromArgb(66, 22, 34);
-            btnExit.Size = new Size(110, 36);
-            btnExit.Location = new Point(669, 54);
-            btnExit.Cursor = Cursors.Hand;
-            btnExit.Click += BtnExit_Click;
+            btnReset = CreateColorButton("↺  Nueva Cadena", 532, 54, 142, 38, Teal, Color.FromArgb(10, 34, 42), BtnReset_Click);
+            btnExit = CreateColorButton("✕  Salir (X)", 682, 54, 112, 38, RoseGlow, Color.FromArgb(44, 14, 24), BtnExit_Click);
 
             panelInput.Controls.Add(lblCadena);
             panelInput.Controls.Add(txtInputWrapper);
@@ -301,67 +311,79 @@ namespace AutomataPilaPalindromos
             panelInput.Controls.Add(btnExit);
 
             // ==========================================
-            // BOTTOM STATUS & RESULTS PANEL
+            // BOTTOM STATUS & RESULTS PANEL (Gradient Banner)
             // ==========================================
             panelBottom = new Panel();
             panelBottom.Dock = DockStyle.Bottom;
-            panelBottom.Height = 120;
+            panelBottom.Height = 122;
             panelBottom.BackColor = BgSurface;
             panelBottom.Padding = new Padding(24, 10, 24, 10);
 
             panelBottom.Paint += (s, e) =>
             {
-                using (Pen p = new Pen(BorderLine, 1))
+                using (Pen p = new Pen(BorderGlass, 1))
                 {
                     e.Graphics.DrawLine(p, 0, 0, panelBottom.Width, 0);
                 }
             };
 
-            lblStatusBanner = new Label();
-            lblStatusBanner.Text = "LISTO PARA INICIAR SIMULACIÓN";
-            lblStatusBanner.Font = new Font("Segoe UI", 11.5f, FontStyle.Bold);
-            lblStatusBanner.ForeColor = AccentNacreLight;
-            lblStatusBanner.BackColor = BgCard;
-            lblStatusBanner.TextAlign = ContentAlignment.MiddleCenter;
-            lblStatusBanner.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            lblStatusBanner.Size = new Size(this.ClientSize.Width - 48, 38);
-            lblStatusBanner.Location = new Point(24, 12);
+            bannerBox = new Panel();
+            bannerBox.Location = new Point(24, 12);
+            bannerBox.Size = new Size(this.ClientSize.Width - 48, 40);
+            bannerBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            bannerBox.Paint += (s, e) =>
+            {
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                Rectangle r = new Rectangle(0, 0, bannerBox.Width - 1, bannerBox.Height - 1);
+                using (LinearGradientBrush grad = new LinearGradientBrush(
+                    new Point(0, 0), new Point(bannerBox.Width, 0), bannerGradStart, bannerGradEnd))
+                using (Pen borderP = new Pen(bannerBorderCol, 1.5f))
+                {
+                    e.Graphics.FillRectangle(grad, r);
+                    e.Graphics.DrawRectangle(borderP, r);
+                }
+                using (Font f = new Font("Segoe UI", 11.5f, FontStyle.Bold))
+                {
+                    TextRenderer.DrawText(e.Graphics, bannerText, f, r, bannerTextCol,
+                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+                }
+            };
 
             lblExplanation = new Label();
             lblExplanation.Text = "Ingrese una palabra w sobre el alfabeto Σ = {a, b} y presione <Enter> o 'Iniciar Simulación'.";
             lblExplanation.Font = new Font("Segoe UI", 10f, FontStyle.Regular);
-            lblExplanation.ForeColor = TextMuted;
+            lblExplanation.ForeColor = Color.FromArgb(203, 213, 225);
             lblExplanation.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            lblExplanation.Size = new Size(this.ClientSize.Width - 48, 40);
-            lblExplanation.Location = new Point(26, 56);
+            lblExplanation.Size = new Size(this.ClientSize.Width - 48, 38);
+            lblExplanation.Location = new Point(26, 58);
 
             lblKeyHints = new Label();
-            lblKeyHints.Text = "Atajos: <Enter> Siguiente paso  |  <Atrás/Flecha Izq> Paso anterior  |  'X' o <Esc> Salir";
+            lblKeyHints.Text = "Atajos: <Enter> Siguiente paso  |  <Flecha Izq> Paso anterior  |  'X' o <Esc> Salir";
             lblKeyHints.Font = new Font("Consolas", 8.5f, FontStyle.Regular);
-            lblKeyHints.ForeColor = Color.FromArgb(100, 148, 175);
+            lblKeyHints.ForeColor = Color.FromArgb(100, 116, 139);
             lblKeyHints.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
             lblKeyHints.AutoSize = true;
-            lblKeyHints.Location = new Point(this.ClientSize.Width - 580, 96);
+            lblKeyHints.Location = new Point(this.ClientSize.Width - 580, 98);
 
-            panelBottom.Controls.Add(lblStatusBanner);
+            panelBottom.Controls.Add(bannerBox);
             panelBottom.Controls.Add(lblExplanation);
             panelBottom.Controls.Add(lblKeyHints);
 
             // ==========================================
-            // MAIN SPLIT CONTAINER (44% Table, 56% Large Automaton & Stack)
+            // MAIN SPLIT CONTAINER
             // ==========================================
             splitMain = new SplitContainer();
             splitMain.Dock = DockStyle.Fill;
             splitMain.Orientation = Orientation.Vertical;
             splitMain.SplitterDistance = 530;
             splitMain.SplitterWidth = 8;
-            splitMain.BackColor = BgAbyssal;
+            splitMain.BackColor = BgObsidian;
 
-            // LEFT PANEL: Dynamic Trace Table (Slide Format)
+            // LEFT PANEL: Dynamic Trace Table
             Panel leftPanel = new Panel();
             leftPanel.Dock = DockStyle.Fill;
             leftPanel.Padding = new Padding(20, 12, 8, 12);
-            leftPanel.BackColor = BgAbyssal;
+            leftPanel.BackColor = BgObsidian;
 
             Panel tableCard = new Panel();
             tableCard.Dock = DockStyle.Fill;
@@ -369,7 +391,7 @@ namespace AutomataPilaPalindromos
             tableCard.Padding = new Padding(1);
             tableCard.Paint += (s, e) =>
             {
-                using (Pen p = new Pen(BorderLine, 1))
+                using (Pen p = new Pen(BorderGlass, 1))
                 {
                     e.Graphics.DrawRectangle(p, 0, 0, tableCard.Width - 1, tableCard.Height - 1);
                 }
@@ -377,17 +399,16 @@ namespace AutomataPilaPalindromos
 
             Panel tableHeaderBar = new Panel();
             tableHeaderBar.Dock = DockStyle.Top;
-            tableHeaderBar.Height = 36;
-            tableHeaderBar.BackColor = BgCardHeader;
+            tableHeaderBar.Height = 38;
+            tableHeaderBar.BackColor = BgSurface;
             tableHeaderBar.Paint += (s, e) =>
             {
                 using (LinearGradientBrush accentBrush = new LinearGradientBrush(
-                    new Point(12, 10), new Point(15, 26),
-                    Color.FromArgb(255, 255, 255), AccentNacreDeep))
+                    new Point(12, 10), new Point(16, 28), Indigo, Purple))
                 {
-                    e.Graphics.FillRectangle(accentBrush, 12, 10, 3, 16);
+                    e.Graphics.FillRectangle(accentBrush, 12, 10, 4, 18);
                 }
-                using (Pen p = new Pen(BorderLine, 1))
+                using (Pen p = new Pen(BorderGlass, 1))
                 {
                     e.Graphics.DrawLine(p, 0, tableHeaderBar.Height - 1, tableHeaderBar.Width, tableHeaderBar.Height - 1);
                 }
@@ -396,17 +417,17 @@ namespace AutomataPilaPalindromos
             Label lblTableTitle = new Label();
             lblTableTitle.Text = "TRAZA DE EJECUCIÓN (TABLA DINÁMICA)";
             lblTableTitle.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
-            lblTableTitle.ForeColor = TextMuted;
+            lblTableTitle.ForeColor = TextMain;
             lblTableTitle.AutoSize = true;
-            lblTableTitle.Location = new Point(22, 9);
+            lblTableTitle.Location = new Point(24, 10);
             tableHeaderBar.Controls.Add(lblTableTitle);
 
             gridTable = new DataGridView();
             gridTable.Dock = DockStyle.Fill;
-            gridTable.BackgroundColor = BgSurface;
+            gridTable.BackgroundColor = BgObsidian;
             gridTable.BorderStyle = BorderStyle.None;
             gridTable.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
-            gridTable.GridColor = Color.FromArgb(20, 44, 62);
+            gridTable.GridColor = Color.FromArgb(20, 38, 66);
             gridTable.RowHeadersVisible = false;
             gridTable.AllowUserToAddRows = false;
             gridTable.AllowUserToDeleteRows = false;
@@ -415,42 +436,42 @@ namespace AutomataPilaPalindromos
             gridTable.MultiSelect = false;
             gridTable.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             gridTable.Font = new Font("Segoe UI", 9.5f);
-            gridTable.RowTemplate.Height = 34;
+            gridTable.RowTemplate.Height = 35;
 
             gridTable.DefaultCellStyle.BackColor = BgCard;
-            gridTable.DefaultCellStyle.ForeColor = TextMuted;
-            gridTable.DefaultCellStyle.SelectionBackColor = Color.FromArgb(18, 52, 76);
-            gridTable.DefaultCellStyle.SelectionForeColor = TextPrimary;
+            gridTable.DefaultCellStyle.ForeColor = Color.FromArgb(203, 213, 225);
+            gridTable.DefaultCellStyle.SelectionBackColor = Color.FromArgb(24, 52, 92);
+            gridTable.DefaultCellStyle.SelectionForeColor = TextMain;
 
-            gridTable.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(9, 22, 34);
-            gridTable.AlternatingRowsDefaultCellStyle.ForeColor = TextMuted;
+            gridTable.AlternatingRowsDefaultCellStyle.BackColor = BgCardAlt;
+            gridTable.AlternatingRowsDefaultCellStyle.ForeColor = Color.FromArgb(203, 213, 225);
 
-            // Columns matching slides: Estado, Por leer, Pila, Transición + Operación (ω/α/β)
+            // Columns matching slides
             DataGridViewTextBoxColumn colState = new DataGridViewTextBoxColumn();
             colState.HeaderText = "Estado";
-            colState.MinimumWidth = 58;
+            colState.MinimumWidth = 60;
             colState.FillWeight = 55;
             colState.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            colState.DefaultCellStyle.Font = new Font("Georgia", 11f, FontStyle.Bold);
 
             DataGridViewTextBoxColumn colRemaining = new DataGridViewTextBoxColumn();
             colRemaining.HeaderText = "Por leer";
             colRemaining.FillWeight = 85;
             colRemaining.DefaultCellStyle.Font = new Font("Consolas", 10.5f, FontStyle.Bold);
-            colRemaining.DefaultCellStyle.ForeColor = TextPrimary;
+            colRemaining.DefaultCellStyle.ForeColor = TextMain;
             colRemaining.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
 
             DataGridViewTextBoxColumn colStack = new DataGridViewTextBoxColumn();
             colStack.HeaderText = "Pila";
             colStack.FillWeight = 70;
             colStack.DefaultCellStyle.Font = new Font("Consolas", 10.5f, FontStyle.Bold);
-            colStack.DefaultCellStyle.ForeColor = AccentNacreLight;
+            colStack.DefaultCellStyle.ForeColor = CyanBright;
             colStack.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
 
             DataGridViewTextBoxColumn colTrans = new DataGridViewTextBoxColumn();
             colTrans.HeaderText = "Transición";
             colTrans.FillWeight = 85;
             colTrans.DefaultCellStyle.Font = new Font("Consolas", 9.5f, FontStyle.Bold);
+            colTrans.DefaultCellStyle.ForeColor = Purple;
             colTrans.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
 
             DataGridViewTextBoxColumn colAction = new DataGridViewTextBoxColumn();
@@ -460,8 +481,8 @@ namespace AutomataPilaPalindromos
             gridTable.Columns.AddRange(new DataGridViewColumn[] { colState, colRemaining, colStack, colTrans, colAction });
             gridTable.ColumnHeadersHeight = 36;
             gridTable.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
-            gridTable.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(6, 17, 27);
-            gridTable.ColumnHeadersDefaultCellStyle.ForeColor = AccentCyan;
+            gridTable.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(5, 11, 24);
+            gridTable.ColumnHeadersDefaultCellStyle.ForeColor = Cyan;
             gridTable.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
             gridTable.EnableHeadersVisualStyles = false;
 
@@ -472,25 +493,25 @@ namespace AutomataPilaPalindromos
             leftPanel.Controls.Add(tableCard);
             splitMain.Panel1.Controls.Add(leftPanel);
 
-            // RIGHT PANEL: Large Automaton Diagram (Top ~68%) + Stack (Bottom ~32%)
+            // RIGHT PANEL: Large Automaton Diagram + Stack
             splitRight = new SplitContainer();
             splitRight.Dock = DockStyle.Fill;
             splitRight.Orientation = Orientation.Horizontal;
             splitRight.SplitterDistance = 350;
             splitRight.SplitterWidth = 8;
-            splitRight.BackColor = BgAbyssal;
+            splitRight.BackColor = BgObsidian;
             splitRight.Panel1.Padding = new Padding(8, 12, 20, 4);
             splitRight.Panel2.Padding = new Padding(8, 4, 20, 12);
 
             picDiagram = new PictureBox();
             picDiagram.Dock = DockStyle.Fill;
-            picDiagram.BackColor = BgSurface;
+            picDiagram.BackColor = BgObsidian;
             picDiagram.Paint += PicDiagram_Paint;
             splitRight.Panel1.Controls.Add(picDiagram);
 
             picStack = new PictureBox();
             picStack.Dock = DockStyle.Fill;
-            picStack.BackColor = BgSurface;
+            picStack.BackColor = BgObsidian;
             picStack.Paint += PicStack_Paint;
             splitRight.Panel2.Controls.Add(picStack);
 
@@ -506,7 +527,7 @@ namespace AutomataPilaPalindromos
 
         private void GridTable_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
         {
-            if (e.RowIndex >= 0 && e.ColumnIndex == 0) // Column 0 is Estado
+            if (e.RowIndex >= 0 && e.ColumnIndex == 0)
             {
                 e.PaintBackground(e.ClipBounds, true);
 
@@ -514,18 +535,18 @@ namespace AutomataPilaPalindromos
                 if (!string.IsNullOrEmpty(val))
                 {
                     bool isS = (val == "s");
-                    Color badgeBg = isS ? Color.FromArgb(14, 52, 74) : Color.FromArgb(26, 36, 72);
-                    Color badgeBorder = isS ? AccentNacreDeep : Color.FromArgb(129, 140, 248);
-                    Color badgeText = isS ? AccentNacreLight : Color.FromArgb(199, 210, 254);
+                    Color badgeBg = isS ? Color.FromArgb(12, 54, 86) : Color.FromArgb(6, 78, 59);
+                    Color badgeBorder = isS ? Cyan : EmeraldGlow;
+                    Color badgeText = isS ? CyanBright : Color.FromArgb(167, 243, 208);
 
-                    int bw = 32;
+                    int bw = 34;
                     int bh = 22;
                     int bx = e.CellBounds.X + (e.CellBounds.Width - bw) / 2;
                     int by = e.CellBounds.Y + (e.CellBounds.Height - bh) / 2;
 
                     Rectangle bRect = new Rectangle(bx, by, bw, bh);
                     using (SolidBrush bgB = new SolidBrush(badgeBg))
-                    using (Pen bPen = new Pen(badgeBorder, 1))
+                    using (Pen bPen = new Pen(badgeBorder, 1.2f))
                     {
                         e.Graphics.FillRectangle(bgB, bRect);
                         e.Graphics.DrawRectangle(bPen, bRect);
@@ -544,29 +565,27 @@ namespace AutomataPilaPalindromos
 
         private void ApplyStyling()
         {
-            // Give 44% to table, 56% to enlarged automaton + stack
             splitMain.SplitterDistance = Math.Max(460, (int)(this.ClientSize.Width * 0.44));
-            // Give ~68% of right panel height to the Automaton Diagram
-            int rightHeight = Math.Max(400, this.ClientSize.Height - 294);
+            int rightHeight = Math.Max(400, this.ClientSize.Height - 302);
             splitRight.SplitterDistance = (int)(rightHeight * 0.67);
 
-            lblStatusBanner.Width = this.ClientSize.Width - 48;
+            bannerBox.Width = this.ClientSize.Width - 48;
             lblExplanation.Width = this.ClientSize.Width - 48;
-            lblKeyHints.Location = new Point(this.ClientSize.Width - lblKeyHints.Width - 24, 96);
+            lblKeyHints.Location = new Point(this.ClientSize.Width - lblKeyHints.Width - 24, 98);
         }
 
-        private Button CreatePillButton(string text, int x, int y, int w, int h, EventHandler onClick)
+        private Button CreateColorButton(string text, int x, int y, int w, int h, Color accent, Color bg, EventHandler onClick)
         {
             Button btn = new Button();
             btn.Text = text;
-            btn.Font = new Font("Consolas", 11f, FontStyle.Bold);
+            btn.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
             btn.Location = new Point(x, y);
             btn.Size = new Size(w, h);
-            btn.BackColor = BgCard;
-            btn.ForeColor = AccentNacreLight;
+            btn.BackColor = bg;
+            btn.ForeColor = accent;
             btn.FlatStyle = FlatStyle.Flat;
-            btn.FlatAppearance.BorderColor = Color.FromArgb(46, 86, 112);
-            btn.FlatAppearance.MouseOverBackColor = Color.FromArgb(18, 52, 74);
+            btn.FlatAppearance.BorderColor = Color.FromArgb(140, accent);
+            btn.FlatAppearance.MouseOverBackColor = Color.FromArgb(Math.Min(255, bg.R + 18), Math.Min(255, bg.G + 22), Math.Min(255, bg.B + 32));
             btn.Cursor = Cursors.Hand;
             btn.Click += onClick;
             return btn;
@@ -602,10 +621,11 @@ namespace AutomataPilaPalindromos
 
         private void MainForm_Resize(object sender, EventArgs e)
         {
-            lblStatusBanner.Width = this.ClientSize.Width - 48;
+            bannerBox.Width = this.ClientSize.Width - 48;
+            bannerBox.Invalidate();
             lblExplanation.Width = this.ClientSize.Width - 48;
-            btnAbout.Location = new Point(this.ClientSize.Width - 194, 17);
-            lblKeyHints.Location = new Point(this.ClientSize.Width - lblKeyHints.Width - 24, 96);
+            btnAbout.Location = new Point(this.ClientSize.Width - 199, 19);
+            lblKeyHints.Location = new Point(this.ClientSize.Width - lblKeyHints.Width - 24, 98);
             picDiagram.Invalidate();
             picStack.Invalidate();
         }
@@ -642,7 +662,6 @@ namespace AutomataPilaPalindromos
             StopAutoPlay();
             isStepByStepMode = true;
 
-            // Remove last row from grid and decrement index
             if (gridTable.Rows.Count > 0)
             {
                 gridTable.Rows.RemoveAt(gridTable.Rows.Count - 1);
@@ -763,18 +782,18 @@ namespace AutomataPilaPalindromos
             {
                 if (step.IsAccepted.Value)
                 {
-                    gridTable.Rows[rowIndex].DefaultCellStyle.BackColor = Color.FromArgb(9, 48, 40);
-                    gridTable.Rows[rowIndex].DefaultCellStyle.ForeColor = Color.FromArgb(110, 231, 183);
+                    gridTable.Rows[rowIndex].DefaultCellStyle.BackColor = Color.FromArgb(6, 62, 48);
+                    gridTable.Rows[rowIndex].DefaultCellStyle.ForeColor = Color.FromArgb(167, 243, 208);
                 }
                 else
                 {
-                    gridTable.Rows[rowIndex].DefaultCellStyle.BackColor = Color.FromArgb(51, 18, 27);
-                    gridTable.Rows[rowIndex].DefaultCellStyle.ForeColor = Color.FromArgb(253, 164, 175);
+                    gridTable.Rows[rowIndex].DefaultCellStyle.BackColor = Color.FromArgb(64, 14, 28);
+                    gridTable.Rows[rowIndex].DefaultCellStyle.ForeColor = Color.FromArgb(254, 205, 211);
                 }
             }
             else if (step.State == "f")
             {
-                gridTable.Rows[rowIndex].DefaultCellStyle.BackColor = Color.FromArgb(16, 28, 52);
+                gridTable.Rows[rowIndex].DefaultCellStyle.BackColor = Color.FromArgb(12, 34, 52);
             }
 
             UpdateBanner(step);
@@ -788,6 +807,16 @@ namespace AutomataPilaPalindromos
             }
         }
 
+        private void SetBannerStyle(string text, Color startCol, Color endCol, Color borderCol, Color txtCol)
+        {
+            bannerText = text;
+            bannerGradStart = startCol;
+            bannerGradEnd = endCol;
+            bannerBorderCol = borderCol;
+            bannerTextCol = txtCol;
+            bannerBox.Invalidate();
+        }
+
         private void UpdateBanner(SimulationStep currentStep)
         {
             bool isLast = (currentStepIndex >= currentResult.Steps.Count - 1);
@@ -796,23 +825,24 @@ namespace AutomataPilaPalindromos
             {
                 if (currentResult.IsAccepted)
                 {
-                    lblStatusBanner.Text = "✔  CADENA ACEPTADA";
-                    lblStatusBanner.BackColor = Color.FromArgb(10, 74, 58);
-                    lblStatusBanner.ForeColor = Color.FromArgb(110, 231, 183);
+                    SetBannerStyle("✔  CADENA ACEPTADA",
+                        Color.FromArgb(6, 78, 59), Color.FromArgb(15, 118, 110),
+                        EmeraldGlow, Color.FromArgb(236, 253, 245));
                 }
                 else
                 {
-                    lblStatusBanner.Text = "✖  CADENA RECHAZADA";
-                    lblStatusBanner.BackColor = Color.FromArgb(76, 20, 32);
-                    lblStatusBanner.ForeColor = Color.FromArgb(253, 164, 175);
+                    SetBannerStyle("✖  CADENA RECHAZADA",
+                        Color.FromArgb(76, 5, 25), Color.FromArgb(136, 19, 55),
+                        RoseGlow, Color.FromArgb(255, 241, 242));
                 }
                 lblExplanation.Text = currentResult.DetailedExplanation;
             }
             else
             {
-                lblStatusBanner.Text = string.Format("PASO {0} DE {1}  •  DI: {2}", currentStep.StepIndex, currentResult.Steps.Count, currentStep.InstantaneousDesc);
-                lblStatusBanner.BackColor = Color.FromArgb(14, 48, 70);
-                lblStatusBanner.ForeColor = AccentNacreLight;
+                SetBannerStyle(
+                    string.Format("PASO {0} DE {1}  •  DI: {2}", currentStep.StepIndex, currentResult.Steps.Count, currentStep.InstantaneousDesc),
+                    Color.FromArgb(30, 27, 75), Color.FromArgb(12, 74, 110),
+                    Cyan, Color.FromArgb(240, 249, 255));
                 lblExplanation.Text = currentStep.ActionDescription;
             }
         }
@@ -838,9 +868,9 @@ namespace AutomataPilaPalindromos
             txtInput.Text = "";
             txtInput.Focus();
 
-            lblStatusBanner.Text = "LISTO PARA UNA NUEVA CADENA";
-            lblStatusBanner.BackColor = BgCard;
-            lblStatusBanner.ForeColor = AccentNacreLight;
+            SetBannerStyle("LISTO PARA UNA NUEVA CADENA",
+                Color.FromArgb(15, 30, 54), Color.FromArgb(24, 34, 68),
+                Cyan, TextMain);
             lblExplanation.Text = "Ingrese una palabra w sobre el alfabeto Σ = {a, b} o presione <Enter> para simular.";
 
             picDiagram.Invalidate();
