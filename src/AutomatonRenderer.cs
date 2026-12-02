@@ -6,40 +6,66 @@ namespace AutomataPilaPalindromos
 {
     public class AutomatonRenderer
     {
-        // Modern Theme Palette
-        private static readonly Color ColorCanvasBg = Color.FromArgb(255, 255, 255);
-        private static readonly Color ColorHeaderBg = Color.FromArgb(248, 250, 252);
-        private static readonly Color ColorCardBorder = Color.FromArgb(226, 232, 240);
+        // Proyecto Nácar Theme Palette (Dark Abyssal & Bioluminescent Cyan)
+        private static readonly Color ColorBgDeep = Color.FromArgb(5, 13, 20);        // #050D14
+        private static readonly Color ColorHeaderBg = Color.FromArgb(9, 23, 36);      // #091724
+        private static readonly Color ColorCardBorder = Color.FromArgb(26, 56, 76);   // rgba(184,236,255,0.16) over dark
+        private static readonly Color ColorGridLine = Color.FromArgb(14, 184, 236, 255);
 
-        private static readonly Color ColorNodeDefault = Color.FromArgb(255, 255, 255);
-        private static readonly Color ColorNodeBorder = Color.FromArgb(30, 41, 59);
-        private static readonly Color ColorNodeText = Color.FromArgb(15, 23, 42);
+        private static readonly Color ColorNodeDefault = Color.FromArgb(12, 28, 42);  // #0C1C2A
+        private static readonly Color ColorNodeBorder = Color.FromArgb(74, 122, 150);
+        private static readonly Color ColorNodeText = Color.FromArgb(216, 236, 246);  // #D8ECF6
 
-        private static readonly Color ColorNodeActive = Color.FromArgb(224, 242, 254);
-        private static readonly Color ColorNodeActiveBorder = Color.FromArgb(2, 132, 199);
-        private static readonly Color ColorNodeActiveText = Color.FromArgb(3, 105, 161);
+        private static readonly Color ColorNodeActive = Color.FromArgb(14, 48, 70);
+        private static readonly Color ColorNodeActiveBorder = Color.FromArgb(124, 224, 244); // #7CE0F4
+        private static readonly Color ColorNodeActiveText = Color.FromArgb(255, 255, 255);
 
-        private static readonly Color ColorArrowDefault = Color.FromArgb(100, 116, 139);
-        private static readonly Color ColorArrowActive = Color.FromArgb(234, 88, 12); // Vibrant Orange-Red
+        private static readonly Color ColorArrowDefault = Color.FromArgb(86, 132, 158);
+        private static readonly Color ColorArrowActive = Color.FromArgb(124, 224, 244); // #7CE0F4
+
+        private static void DrawAbyssalBackdrop(Graphics g, Rectangle bounds)
+        {
+            using (SolidBrush bgBrush = new SolidBrush(ColorBgDeep))
+            {
+                g.FillRectangle(bgBrush, bounds);
+            }
+
+            // Subtle radial aurora glow in center
+            using (GraphicsPath path = new GraphicsPath())
+            {
+                path.AddEllipse(bounds.X - bounds.Width / 4, bounds.Y - bounds.Height / 4, (int)(bounds.Width * 1.5), (int)(bounds.Height * 1.5));
+                using (PathGradientBrush pgb = new PathGradientBrush(path))
+                {
+                    pgb.CenterColor = Color.FromArgb(28, 86, 200, 224);
+                    pgb.SurroundColors = new Color[] { Color.FromArgb(0, 5, 13, 20) };
+                    g.FillRectangle(pgb, bounds);
+                }
+            }
+
+            // Faint technical grid
+            using (Pen gridPen = new Pen(ColorGridLine, 1))
+            {
+                int step = 36;
+                for (int x = bounds.X + step; x < bounds.Right; x += step)
+                {
+                    g.DrawLine(gridPen, x, bounds.Y, x, bounds.Bottom);
+                }
+                for (int y = bounds.Y + step; y < bounds.Bottom; y += step)
+                {
+                    g.DrawLine(gridPen, bounds.X, y, bounds.Right, y);
+                }
+            }
+        }
 
         public static void RenderDiagram(Graphics g, Rectangle bounds, string currentState, ActiveTransition activeTransition)
         {
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
 
-            // Background & Card Border
-            using (SolidBrush bgBrush = new SolidBrush(ColorCanvasBg))
-            {
-                g.FillRectangle(bgBrush, bounds);
-            }
-
-            using (Pen borderPen = new Pen(ColorCardBorder, 1))
-            {
-                g.DrawRectangle(borderPen, bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1);
-            }
+            DrawAbyssalBackdrop(g, bounds);
 
             // Top Header Bar inside Diagram
-            int headerHeight = 32;
+            int headerHeight = 34;
             Rectangle headerRect = new Rectangle(bounds.X, bounds.Y, bounds.Width, headerHeight);
             using (SolidBrush hb = new SolidBrush(ColorHeaderBg))
             {
@@ -50,28 +76,44 @@ namespace AutomataPilaPalindromos
                 g.DrawLine(sepPen, bounds.X, bounds.Y + headerHeight, bounds.Right, bounds.Y + headerHeight);
             }
 
-            using (Font titleFont = new Font("Segoe UI", 9f, FontStyle.Bold))
-            using (SolidBrush titleBrush = new SolidBrush(Color.FromArgb(71, 85, 105)))
+            // Nacre accent bar on left of header title
+            using (LinearGradientBrush accentBrush = new LinearGradientBrush(
+                new Point(bounds.X + 12, bounds.Y + 9),
+                new Point(bounds.X + 15, bounds.Y + 25),
+                Color.FromArgb(255, 255, 255),
+                Color.FromArgb(86, 200, 224)))
             {
-                g.DrawString("DIAGRAMA DEL AUTÓMATA DE PILA (M)", titleFont, titleBrush, bounds.X + 12, bounds.Y + 8);
+                g.FillRectangle(accentBrush, bounds.X + 12, bounds.Y + 9, 3, 16);
             }
 
-            // Status Indicator in header (shows which state is currently active)
+            using (Font titleFont = new Font("Segoe UI", 9f, FontStyle.Bold))
+            using (SolidBrush titleBrush = new SolidBrush(Color.FromArgb(216, 236, 246)))
+            {
+                g.DrawString("DIAGRAMA DEL AUTÓMATA DE PILA (M)", titleFont, titleBrush, bounds.X + 22, bounds.Y + 9);
+            }
+
+            // Status Indicator in header
             if (!string.IsNullOrEmpty(currentState))
             {
-                string stateBadge = "Estado activo: " + currentState;
-                using (Font badgeFont = new Font("Segoe UI", 8.5f, FontStyle.Bold))
-                using (SolidBrush bBg = new SolidBrush(Color.FromArgb(224, 242, 254)))
-                using (Pen bPen = new Pen(Color.FromArgb(186, 230, 253), 1))
-                using (SolidBrush bText = new SolidBrush(Color.FromArgb(3, 105, 161)))
+                string stateBadge = "ESTADO ACTIVO: " + currentState.ToUpper();
+                using (Font badgeFont = new Font("Consolas", 8.5f, FontStyle.Bold))
+                using (SolidBrush bBg = new SolidBrush(Color.FromArgb(14, 52, 74)))
+                using (Pen bPen = new Pen(Color.FromArgb(124, 224, 244), 1))
+                using (SolidBrush bText = new SolidBrush(Color.FromArgb(184, 236, 255)))
                 {
                     SizeF bSz = g.MeasureString(stateBadge, badgeFont);
                     float bx = bounds.Right - bSz.Width - 18;
-                    float by = bounds.Y + 6;
+                    float by = bounds.Y + 7;
                     g.FillRectangle(bBg, bx - 6, by, bSz.Width + 12, 20);
                     g.DrawRectangle(bPen, bx - 6, by, bSz.Width + 12, 20);
-                    g.DrawString(stateBadge, badgeFont, bText, bx, by + 2);
+                    g.DrawString(stateBadge, badgeFont, bText, bx, by + 3);
                 }
+            }
+
+            // Outer Card Border
+            using (Pen borderPen = new Pen(ColorCardBorder, 1))
+            {
+                g.DrawRectangle(borderPen, bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1);
             }
 
             // Responsive Coordinate Calculation
@@ -82,8 +124,7 @@ namespace AutomataPilaPalindromos
             int radius = Math.Max(28, Math.Min(36, bounds.Width / 14));
             int diameter = radius * 2;
 
-            // Compute dynamic distance between S and F
-            int marginX = Math.Max(70, (int)(bounds.Width * 0.22f));
+            int marginX = Math.Max(74, (int)(bounds.Width * 0.22f));
             int stateSX = bounds.X + marginX;
             int stateFX = bounds.Right - marginX;
 
@@ -96,7 +137,7 @@ namespace AutomataPilaPalindromos
             // ==========================================
             // 1. Initial Start Arrow pointing to S
             // ==========================================
-            using (Pen initPen = new Pen(ColorArrowDefault, 2.5f))
+            using (Pen initPen = new Pen(ColorArrowDefault, 2.2f))
             {
                 initPen.CustomEndCap = new AdjustableArrowCap(5, 5);
                 Point pStart = new Point(rectS.Left - 50, centerS.Y);
@@ -104,25 +145,22 @@ namespace AutomataPilaPalindromos
                 g.DrawLine(initPen, pStart, pEnd);
             }
 
-            // "Inicio" small pill above start arrow
-            using (Font startFont = new Font("Segoe UI", 7.5f, FontStyle.Bold))
-            using (SolidBrush sfBrush = new SolidBrush(Color.FromArgb(100, 116, 139)))
-            using (SolidBrush sfBg = new SolidBrush(Color.FromArgb(241, 245, 249)))
-            using (Pen sfPen = new Pen(Color.FromArgb(203, 213, 225), 1))
+            using (Font startFont = new Font("Consolas", 7.5f, FontStyle.Bold))
+            using (SolidBrush sfBrush = new SolidBrush(Color.FromArgb(184, 236, 255)))
+            using (SolidBrush sfBg = new SolidBrush(Color.FromArgb(12, 28, 42)))
+            using (Pen sfPen = new Pen(Color.FromArgb(46, 86, 112), 1))
             {
-                string sText = "Inicio";
+                string sText = "INICIO";
                 SizeF sSz = g.MeasureString(sText, startFont);
-                float sx = rectS.Left - 44;
-                float sy = centerS.Y - sSz.Height - 4;
-                g.FillRectangle(sfBg, sx - 2, sy, sSz.Width + 4, sSz.Height);
-                g.DrawRectangle(sfPen, sx - 2, sy, sSz.Width + 4, sSz.Height);
+                float sx = rectS.Left - 46;
+                float sy = centerS.Y - sSz.Height - 6;
+                g.FillRectangle(sfBg, sx - 3, sy - 1, sSz.Width + 6, sSz.Height + 2);
+                g.DrawRectangle(sfPen, sx - 3, sy - 1, sSz.Width + 6, sSz.Height + 2);
                 g.DrawString(sText, startFont, sfBrush, sx, sy);
             }
 
             // ==========================================
-            // 2. Loop Transitions on State S:
-            //    - a / ε / a (Left upper loop)
-            //    - b / ε / b (Right upper loop)
+            // 2. Loop Transitions on State S
             // ==========================================
             DrawModernLoop(g, centerS, radius, -18, "a/ε/a", activeTransition == ActiveTransition.LoopS_A);
             DrawModernLoop(g, centerS, radius, +18, "b/ε/b", activeTransition == ActiveTransition.LoopS_B);
@@ -132,7 +170,15 @@ namespace AutomataPilaPalindromos
             // ==========================================
             bool isEpsActive = (activeTransition == ActiveTransition.Transition_Eps);
             Color epsColor = isEpsActive ? ColorArrowActive : ColorArrowDefault;
-            float epsPenWidth = isEpsActive ? 3.5f : 2.5f;
+            float epsPenWidth = isEpsActive ? 3.5f : 2.2f;
+
+            if (isEpsActive)
+            {
+                using (Pen glowLine = new Pen(Color.FromArgb(70, 124, 224, 244), 8f))
+                {
+                    g.DrawLine(glowLine, new Point(rectS.Right, centerS.Y), new Point(rectF.Left, centerF.Y));
+                }
+            }
 
             using (Pen epsPen = new Pen(epsColor, epsPenWidth))
             {
@@ -142,18 +188,16 @@ namespace AutomataPilaPalindromos
                 g.DrawLine(epsPen, p1, p2);
             }
 
-            // Pill Badge for ε / ε / ε
             using (Font fontLabel = new Font("Consolas", 10.5f, isEpsActive ? FontStyle.Bold : FontStyle.Regular))
-            using (SolidBrush textBrush = new SolidBrush(isEpsActive ? Color.FromArgb(194, 65, 12) : Color.FromArgb(30, 41, 59)))
+            using (SolidBrush textBrush = new SolidBrush(isEpsActive ? Color.White : Color.FromArgb(184, 236, 255)))
             {
                 string epsText = "ε / ε / ε";
                 SizeF textSize = g.MeasureString(epsText, fontLabel);
                 float labelX = (rectS.Right + rectF.Left) / 2.0f - (textSize.Width / 2.0f);
-                float labelY = centerS.Y - textSize.Height - 8;
+                float labelY = centerS.Y - textSize.Height - 9;
 
-                // Modern Pill Box
-                using (SolidBrush pillBrush = new SolidBrush(isEpsActive ? Color.FromArgb(254, 243, 199) : Color.White))
-                using (Pen pillPen = new Pen(isEpsActive ? ColorArrowActive : Color.FromArgb(203, 213, 225), isEpsActive ? 1.8f : 1f))
+                using (SolidBrush pillBrush = new SolidBrush(isEpsActive ? Color.FromArgb(16, 62, 88) : Color.FromArgb(10, 25, 38)))
+                using (Pen pillPen = new Pen(isEpsActive ? ColorArrowActive : Color.FromArgb(46, 86, 112), isEpsActive ? 1.8f : 1f))
                 {
                     g.FillRectangle(pillBrush, labelX - 6, labelY - 2, textSize.Width + 12, textSize.Height + 4);
                     g.DrawRectangle(pillPen, labelX - 6, labelY - 2, textSize.Width + 12, textSize.Height + 4);
@@ -163,9 +207,7 @@ namespace AutomataPilaPalindromos
             }
 
             // ==========================================
-            // 4. Loop Transitions on State F:
-            //    - b / b / ε (Left upper loop)
-            //    - a / a / ε (Right upper loop)
+            // 4. Loop Transitions on State F
             // ==========================================
             DrawModernLoop(g, centerF, radius, -18, "b/b/ε", activeTransition == ActiveTransition.LoopF_B);
             DrawModernLoop(g, centerF, radius, +18, "a/a/ε", activeTransition == ActiveTransition.LoopF_A);
@@ -174,77 +216,49 @@ namespace AutomataPilaPalindromos
             // 5. Draw State S (Circle)
             // ==========================================
             bool isSActive = (currentState == "s");
-
-            // Drop shadow
-            using (SolidBrush shadowBrush = new SolidBrush(Color.FromArgb(20, 0, 0, 0)))
-            {
-                Rectangle shadowRect = new Rectangle(rectS.X + 2, rectS.Y + 3, rectS.Width, rectS.Height);
-                g.FillEllipse(shadowBrush, shadowRect);
-            }
-
-            // Glow ring if active
-            if (isSActive)
-            {
-                using (Pen glowPen = new Pen(Color.FromArgb(120, 2, 132, 199), 5))
-                {
-                    Rectangle glowRect = new Rectangle(rectS.X - 3, rectS.Y - 3, rectS.Width + 6, rectS.Height + 6);
-                    g.DrawEllipse(glowPen, glowRect);
-                }
-            }
-
-            using (SolidBrush fillBrush = new SolidBrush(isSActive ? ColorNodeActive : ColorNodeDefault))
-            using (Pen strokePen = new Pen(isSActive ? ColorNodeActiveBorder : ColorNodeBorder, isSActive ? 3.5f : 2.5f))
-            {
-                g.FillEllipse(fillBrush, rectS);
-                g.DrawEllipse(strokePen, rectS);
-            }
-
-            using (Font stateFont = new Font("Georgia", 16f, FontStyle.Italic | FontStyle.Bold))
-            using (SolidBrush fontBrush = new SolidBrush(isSActive ? ColorNodeActiveText : ColorNodeText))
-            {
-                SizeF sz = g.MeasureString("s", stateFont);
-                g.DrawString("s", stateFont, fontBrush, centerS.X - sz.Width / 2f + 1, centerS.Y - sz.Height / 2f);
-            }
+            DrawStateCircle(g, rectS, centerS, "s", isSActive, false);
 
             // ==========================================
             // 6. Draw State F (Double Circle - Final State)
             // ==========================================
             bool isFActive = (currentState == "f");
+            DrawStateCircle(g, rectF, centerF, "f", isFActive, true);
+        }
 
-            // Drop shadow
-            using (SolidBrush shadowBrush = new SolidBrush(Color.FromArgb(20, 0, 0, 0)))
+        private static void DrawStateCircle(Graphics g, Rectangle rect, Point center, string label, bool isActive, bool isFinal)
+        {
+            if (isActive)
             {
-                Rectangle shadowRect = new Rectangle(rectF.X + 2, rectF.Y + 3, rectF.Width, rectF.Height);
-                g.FillEllipse(shadowBrush, shadowRect);
-            }
-
-            // Glow ring if active
-            if (isFActive)
-            {
-                using (Pen glowPen = new Pen(Color.FromArgb(120, 2, 132, 199), 5))
+                // Multi-layer bioluminescent cyan halo
+                using (Pen glowOuter = new Pen(Color.FromArgb(35, 124, 224, 244), 10f))
                 {
-                    Rectangle glowRect = new Rectangle(rectF.X - 3, rectF.Y - 3, rectF.Width + 6, rectF.Height + 6);
-                    g.DrawEllipse(glowPen, glowRect);
+                    g.DrawEllipse(glowOuter, rect.X - 4, rect.Y - 4, rect.Width + 8, rect.Height + 8);
+                }
+                using (Pen glowInner = new Pen(Color.FromArgb(90, 124, 224, 244), 4.5f))
+                {
+                    g.DrawEllipse(glowInner, rect.X - 2, rect.Y - 2, rect.Width + 4, rect.Height + 4);
                 }
             }
 
-            using (SolidBrush fillBrush = new SolidBrush(isFActive ? ColorNodeActive : ColorNodeDefault))
-            using (Pen strokePen = new Pen(isFActive ? ColorNodeActiveBorder : ColorNodeBorder, isFActive ? 3.5f : 2.5f))
+            using (SolidBrush fillBrush = new SolidBrush(isActive ? ColorNodeActive : ColorNodeDefault))
+            using (Pen strokePen = new Pen(isActive ? ColorNodeActiveBorder : ColorNodeBorder, isActive ? 3.0f : 2.2f))
             {
-                g.FillEllipse(fillBrush, rectF);
-                g.DrawEllipse(strokePen, rectF);
+                g.FillEllipse(fillBrush, rect);
+                g.DrawEllipse(strokePen, rect);
 
-                // Inner Circle for Final State
-                int innerMargin = 6;
-                Rectangle rectFInner = new Rectangle(rectF.X + innerMargin, rectF.Y + innerMargin, rectF.Width - innerMargin * 2, rectF.Height - innerMargin * 2);
-                g.DrawEllipse(strokePen, rectFInner);
+                if (isFinal)
+                {
+                    int innerMargin = 6;
+                    Rectangle rectInner = new Rectangle(rect.X + innerMargin, rect.Y + innerMargin, rect.Width - innerMargin * 2, rect.Height - innerMargin * 2);
+                    g.DrawEllipse(strokePen, rectInner);
+                }
             }
 
             using (Font stateFont = new Font("Georgia", 16f, FontStyle.Italic | FontStyle.Bold))
-            using (SolidBrush fontBrush = new SolidBrush(isFActive ? ColorNodeActiveText : ColorNodeText))
+            using (SolidBrush fontBrush = new SolidBrush(isActive ? ColorNodeActiveText : ColorNodeText))
             {
-                SizeF sz = g.MeasureString("f", stateFont);
-                g.DrawString("f", stateFont, fontBrush, centerF.X - sz.Width / 2f, centerF.Y - sz.Height / 2f);
+                SizeF sz = g.MeasureString(label, stateFont);
+                g.DrawString(label, stateFont, fontBrush, center.X - sz.Width / 2f + 1, center.Y - sz.Height / 2f);
             }
         }
 
@@ -262,22 +276,31 @@ namespace AutomataPilaPalindromos
             PointF c1 = new PointF(baseAnchorX - 24, center.Y - dy - loopHeight);
             PointF c2 = new PointF(baseAnchorX + 24, center.Y - dy - loopHeight);
 
+            if (isActive)
+            {
+                using (Pen glowLoop = new Pen(Color.FromArgb(65, 124, 224, 244), 7f))
+                {
+                    g.DrawBezier(glowLoop, pStart, c1, c2, pEnd);
+                }
+            }
+
             using (Pen loopPen = new Pen(loopColor, penWidth))
             {
                 loopPen.CustomEndCap = new AdjustableArrowCap(4.5f, 4.5f);
                 g.DrawBezier(loopPen, pStart, c1, c2, pEnd);
             }
 
-            // Draw label pill above loop
-            using (Font font = new Font("Segoe UI", 9f, isActive ? FontStyle.Bold : FontStyle.Regular))
-            using (SolidBrush textBrush = new SolidBrush(isActive ? Color.FromArgb(194, 65, 12) : Color.FromArgb(30, 41, 59)))
+            // Draw label pill above loop (offset outward slightly so left/right pills never overlap)
+            using (Font font = new Font("Consolas", 9f, isActive ? FontStyle.Bold : FontStyle.Regular))
+            using (SolidBrush textBrush = new SolidBrush(isActive ? Color.White : Color.FromArgb(184, 236, 255)))
             {
                 SizeF sz = g.MeasureString(label, font);
-                float lx = baseAnchorX - (sz.Width / 2f);
+                float outwardShift = (xOffset < 0) ? -12f : 12f;
+                float lx = baseAnchorX - (sz.Width / 2f) + outwardShift;
                 float ly = center.Y - dy - loopHeight - sz.Height + 4;
 
-                using (SolidBrush pBg = new SolidBrush(isActive ? Color.FromArgb(254, 243, 199) : Color.White))
-                using (Pen pPen = new Pen(isActive ? ColorArrowActive : Color.FromArgb(203, 213, 225), isActive ? 1.8f : 1f))
+                using (SolidBrush pBg = new SolidBrush(isActive ? Color.FromArgb(16, 62, 88) : Color.FromArgb(10, 25, 38)))
+                using (Pen pPen = new Pen(isActive ? ColorArrowActive : Color.FromArgb(46, 86, 112), isActive ? 1.8f : 1f))
                 {
                     g.FillRectangle(pBg, lx - 5, ly - 2, sz.Width + 10, sz.Height + 4);
                     g.DrawRectangle(pPen, lx - 5, ly - 2, sz.Width + 10, sz.Height + 4);
@@ -292,19 +315,10 @@ namespace AutomataPilaPalindromos
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
 
-            // Background & Card Border
-            using (SolidBrush bgBrush = new SolidBrush(ColorCanvasBg))
-            {
-                g.FillRectangle(bgBrush, bounds);
-            }
-
-            using (Pen borderPen = new Pen(ColorCardBorder, 1))
-            {
-                g.DrawRectangle(borderPen, bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1);
-            }
+            DrawAbyssalBackdrop(g, bounds);
 
             // Header Bar inside Stack card
-            int headerHeight = 32;
+            int headerHeight = 34;
             Rectangle headerRect = new Rectangle(bounds.X, bounds.Y, bounds.Width, headerHeight);
             using (SolidBrush hb = new SolidBrush(ColorHeaderBg))
             {
@@ -315,64 +329,80 @@ namespace AutomataPilaPalindromos
                 g.DrawLine(sepPen, bounds.X, bounds.Y + headerHeight, bounds.Right, bounds.Y + headerHeight);
             }
 
+            // Nacre accent bar
+            using (LinearGradientBrush accentBrush = new LinearGradientBrush(
+                new Point(bounds.X + 12, bounds.Y + 9),
+                new Point(bounds.X + 15, bounds.Y + 25),
+                Color.FromArgb(255, 255, 255),
+                Color.FromArgb(86, 200, 224)))
+            {
+                g.FillRectangle(accentBrush, bounds.X + 12, bounds.Y + 9, 3, 16);
+            }
+
             string clean = (stackString ?? "").Replace("ε", "").Trim();
             int count = clean.Length;
 
             using (Font titleFont = new Font("Segoe UI", 9f, FontStyle.Bold))
-            using (SolidBrush tb = new SolidBrush(Color.FromArgb(71, 85, 105)))
+            using (SolidBrush tb = new SolidBrush(Color.FromArgb(216, 236, 246)))
             {
-                g.DrawString("ESTADO DE LA PILA", titleFont, tb, bounds.X + 12, bounds.Y + 8);
+                g.DrawString("ESTADO DE LA PILA", titleFont, tb, bounds.X + 22, bounds.Y + 9);
             }
 
             // Count badge in header
-            string countText = string.Format("Elementos: {0}", count);
-            using (Font countFont = new Font("Segoe UI", 8.5f, FontStyle.Bold))
-            using (SolidBrush cBg = new SolidBrush(Color.FromArgb(241, 245, 249)))
-            using (Pen cPen = new Pen(Color.FromArgb(203, 213, 225), 1))
-            using (SolidBrush cText = new SolidBrush(Color.FromArgb(100, 116, 139)))
+            string countText = string.Format("ELEMENTOS: {0}", count);
+            using (Font countFont = new Font("Consolas", 8.5f, FontStyle.Bold))
+            using (SolidBrush cBg = new SolidBrush(Color.FromArgb(12, 28, 42)))
+            using (Pen cPen = new Pen(Color.FromArgb(46, 86, 112), 1))
+            using (SolidBrush cText = new SolidBrush(Color.FromArgb(124, 224, 244)))
             {
                 SizeF cSz = g.MeasureString(countText, countFont);
                 float cx = bounds.Right - cSz.Width - 18;
-                float cy = bounds.Y + 6;
+                float cy = bounds.Y + 7;
                 g.FillRectangle(cBg, cx - 6, cy, cSz.Width + 12, 20);
                 g.DrawRectangle(cPen, cx - 6, cy, cSz.Width + 12, 20);
-                g.DrawString(countText, countFont, cText, cx, cy + 2);
+                g.DrawString(countText, countFont, cText, cx, cy + 3);
+            }
+
+            // Outer Card Border
+            using (Pen borderPen = new Pen(ColorCardBorder, 1))
+            {
+                g.DrawRectangle(borderPen, bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1);
             }
 
             // Container bounds
-            int stackBoxWidth = Math.Min(110, bounds.Width - 100);
+            int stackBoxWidth = Math.Min(116, bounds.Width - 100);
             int stackBoxLeft = bounds.X + (bounds.Width - stackBoxWidth) / 2 + 20;
             int stackBottom = bounds.Bottom - 20;
-            int stackTop = bounds.Y + headerHeight + 25;
+            int stackTop = bounds.Y + headerHeight + 24;
             int cellHeight = 28;
 
-            // Draw modern bucket container (U-shape)
-            using (Pen bucketPen = new Pen(Color.FromArgb(148, 163, 184), 3))
+            // Subtle container interior
+            using (SolidBrush bucketFill = new SolidBrush(Color.FromArgb(180, 8, 20, 30)))
+            {
+                g.FillRectangle(bucketFill, stackBoxLeft + 2, stackTop, stackBoxWidth - 4, stackBottom - stackTop);
+            }
+
+            // Glowing U-shape container
+            using (Pen bucketPen = new Pen(Color.FromArgb(86, 200, 224), 2.5f))
             {
                 g.DrawLine(bucketPen, stackBoxLeft, stackTop, stackBoxLeft, stackBottom);
                 g.DrawLine(bucketPen, stackBoxLeft, stackBottom, stackBoxLeft + stackBoxWidth, stackBottom);
                 g.DrawLine(bucketPen, stackBoxLeft + stackBoxWidth, stackTop, stackBoxLeft + stackBoxWidth, stackBottom);
             }
 
-            // Subtle container background
-            using (SolidBrush bucketFill = new SolidBrush(Color.FromArgb(248, 250, 252)))
-            {
-                g.FillRectangle(bucketFill, stackBoxLeft + 2, stackTop, stackBoxWidth - 4, stackBottom - stackTop);
-            }
-
             if (count == 0)
             {
-                using (Font emptyFont = new Font("Segoe UI", 9.5f, FontStyle.Italic))
-                using (SolidBrush eb = new SolidBrush(Color.FromArgb(148, 163, 184)))
+                using (Font emptyFont = new Font("Consolas", 9.5f, FontStyle.Italic))
+                using (SolidBrush eb = new SolidBrush(Color.FromArgb(95, 138, 163)))
                 {
                     string msg = "( Pila vacía / ε )";
                     SizeF sz = g.MeasureString(msg, emptyFont);
-                    g.DrawString(msg, emptyFont, eb, stackBoxLeft + (stackBoxWidth - sz.Width) / 2f, stackBottom - 35);
+                    g.DrawString(msg, emptyFont, eb, stackBoxLeft + (stackBoxWidth - sz.Width) / 2f, stackBottom - 36);
                 }
                 return;
             }
 
-            // Draw stacked cards from bottom to top
+            // Draw stacked elements from bottom to top
             int maxVisible = Math.Max(1, (stackBottom - stackTop) / cellHeight);
             int displayCount = Math.Min(count, maxVisible);
 
@@ -386,13 +416,13 @@ namespace AutomataPilaPalindromos
 
                 bool isTop = (charIndex == 0);
 
-                // Modern card fill based on symbol ('a' = sky blue, 'b' = amber/gold)
-                Color fillClr = (c == 'a') ? Color.FromArgb(224, 242, 254) : Color.FromArgb(254, 243, 199);
-                Color borderClr = (c == 'a') ? Color.FromArgb(56, 189, 248) : Color.FromArgb(245, 158, 11);
-                Color txtClr = (c == 'a') ? Color.FromArgb(3, 105, 161) : Color.FromArgb(180, 83, 9);
+                // Bioluminescent card fill ('a' = nacre cyan, 'b' = warm pearl gold)
+                Color fillClr = (c == 'a') ? Color.FromArgb(14, 58, 82) : Color.FromArgb(46, 36, 16);
+                Color borderClr = (c == 'a') ? Color.FromArgb(124, 224, 244) : Color.FromArgb(251, 191, 36);
+                Color txtClr = (c == 'a') ? Color.FromArgb(224, 247, 255) : Color.FromArgb(254, 243, 199);
 
                 using (SolidBrush fill = new SolidBrush(fillClr))
-                using (Pen cellPen = new Pen(borderClr, 1.5f))
+                using (Pen cellPen = new Pen(borderClr, isTop ? 2f : 1.3f))
                 {
                     g.FillRectangle(fill, cellRect);
                     g.DrawRectangle(cellPen, cellRect);
@@ -405,29 +435,28 @@ namespace AutomataPilaPalindromos
                     g.DrawString(c.ToString(), cf, textBrush, cellRect.X + (cellRect.Width - sz.Width) / 2f, cellRect.Y + (cellRect.Height - sz.Height) / 2f);
                 }
 
-                // If this is the TOPE, draw a pointer
                 if (isTop)
                 {
-                    using (Pen pointerPen = new Pen(Color.FromArgb(220, 38, 38), 2.2f))
+                    using (Pen pointerPen = new Pen(Color.FromArgb(124, 224, 244), 2.2f))
                     {
                         pointerPen.CustomEndCap = new AdjustableArrowCap(4.5f, 4.5f);
-                        Point p1 = new Point(stackBoxLeft - 18, cellY + cellHeight / 2);
+                        Point p1 = new Point(stackBoxLeft - 20, cellY + cellHeight / 2);
                         Point p2 = new Point(stackBoxLeft - 2, cellY + cellHeight / 2);
                         g.DrawLine(pointerPen, p1, p2);
                     }
 
-                    using (Font topFont = new Font("Segoe UI", 7.5f, FontStyle.Bold))
-                    using (SolidBrush topBrush = new SolidBrush(Color.FromArgb(220, 38, 38)))
+                    using (Font topFont = new Font("Consolas", 8f, FontStyle.Bold))
+                    using (SolidBrush topBrush = new SolidBrush(Color.FromArgb(124, 224, 244)))
                     {
-                        g.DrawString("TOPE", topFont, topBrush, stackBoxLeft - 50, cellY + cellHeight / 2 - 6);
+                        g.DrawString("TOPE", topFont, topBrush, stackBoxLeft - 54, cellY + cellHeight / 2 - 6);
                     }
                 }
             }
 
             if (count > maxVisible)
             {
-                using (Font moreFont = new Font("Segoe UI", 8f, FontStyle.Bold))
-                using (SolidBrush mb = new SolidBrush(Color.FromArgb(100, 116, 139)))
+                using (Font moreFont = new Font("Consolas", 8f, FontStyle.Bold))
+                using (SolidBrush mb = new SolidBrush(Color.FromArgb(184, 236, 255)))
                 {
                     g.DrawString(string.Format("+{0} más...", count - maxVisible), moreFont, mb, stackBoxLeft, stackTop - 18);
                 }
