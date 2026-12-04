@@ -6,23 +6,23 @@ namespace AutomataPilaPalindromos
 {
     class StressTestOneMillion
     {
-        // Ground Truth Mathematical Oracle
+        // Se comprueba el resultado con la definición del lenguaje.
         static bool GroundTruthOracle(string input)
         {
             if (input == null) return false;
             string s = input;
             if (s == "ε" || s == "λ") s = "";
 
-            // Check alphabet {a, b}
+            // Revisa el alfabeto {a, b}.
             for (int i = 0; i < s.Length; i++)
             {
                 if (s[i] != 'a' && s[i] != 'b') return false;
             }
 
-            // Must have even length
+            // La longitud debe ser par.
             if (s.Length % 2 != 0) return false;
 
-            // Must be a palindrome: w == w^R
+            // Se comparan los símbolos de los extremos hacia el centro.
             int half = s.Length / 2;
             int n = s.Length;
             for (int i = 0; i < half; i++)
@@ -47,12 +47,10 @@ namespace AutomataPilaPalindromos
             long rejectedCount = 0;
             long discrepancies = 0;
 
-            Random rng = new Random(42); // Seeded for reproducibility
+            Random rng = new Random(42); // Semilla fija para repetir la prueba.
 
-            // -------------------------------------------------------------
             // FASE 1: Generación exhaustiva de todas las cadenas de longitudes 0 a 16
             // Total: 2^0 + 2^1 + 2^2 + ... + 2^16 = 2^17 - 1 = 131,071 cadenas
-            // -------------------------------------------------------------
             Console.WriteLine("[FASE 1] Verificación exhaustiva de todas las cadenas cortas (longitudes 0 a 16)...");
             for (int len = 0; len <= 16; len++)
             {
@@ -83,12 +81,10 @@ namespace AutomataPilaPalindromos
             }
             Console.WriteLine("  -> Fase 1 completada: " + totalTested.ToString("N0") + " cadenas probadas exhaustivamente. Discrepancias: " + discrepancies);
 
-            // -------------------------------------------------------------
-            // FASE 2: Palíndromos pares garantizados (True Positives masivos)
+            // FASE 2: Palíndromos pares garantizados
             // Longitudes variables desde 2 hasta 500 símbolos
             // Generaremos 300,000 palíndromos pares aleatorios
-            // -------------------------------------------------------------
-            Console.WriteLine("\n[FASE 2] Verificación masiva de palíndromos válidos (True Positives)...");
+            Console.WriteLine("\n[FASE 2] Verificación masiva de palíndromos válidos...");
             int validToTest = 300000;
             for (int i = 0; i < validToTest; i++)
             {
@@ -121,11 +117,9 @@ namespace AutomataPilaPalindromos
             }
             Console.WriteLine("  -> Fase 2 completada: " + validToTest.ToString("N0") + " palíndromos válidos verificados. Total acumulado: " + totalTested.ToString("N0"));
 
-            // -------------------------------------------------------------
-            // FASE 3: Casi-palíndromos y cadenas mutadas (False Negatives check)
+            // FASE 3: Casi-palíndromos y cadenas mutadas
             // Tomamos palíndromos pares e invertimos exactamente 1 carácter para romper simetría
             // Generaremos 300,000 mutaciones
-            // -------------------------------------------------------------
             Console.WriteLine("\n[FASE 3] Verificación de casi-palíndromos mutados (True Negatives)...");
             int mutationsToTest = 300000;
             for (int i = 0; i < mutationsToTest; i++)
@@ -160,10 +154,8 @@ namespace AutomataPilaPalindromos
             }
             Console.WriteLine("  -> Fase 3 completada: " + mutationsToTest.ToString("N0") + " casi-palíndromos verificados. Total acumulado: " + totalTested.ToString("N0"));
 
-            // -------------------------------------------------------------
             // FASE 4: Cadenas de longitud impar aleatorias (1 a 199 símbolos)
             // Generaremos 250,000 cadenas de longitud impar
-            // -------------------------------------------------------------
             Console.WriteLine("\n[FASE 4] Verificación de cadenas con longitud impar...");
             int oddToTest = 250000;
             for (int i = 0; i < oddToTest; i++)
@@ -192,10 +184,8 @@ namespace AutomataPilaPalindromos
             }
             Console.WriteLine("  -> Fase 4 completada: " + oddToTest.ToString("N0") + " cadenas impares verificadas. Total acumulado: " + totalTested.ToString("N0"));
 
-            // -------------------------------------------------------------
             // FASE 5: Cadenas con símbolos fuera del alfabeto {a, b} y casos borde
             // Generaremos 50,000 cadenas con símbolos extraños
-            // -------------------------------------------------------------
             Console.WriteLine("\n[FASE 5] Verificación de símbolos fuera del alfabeto y casos borde...");
             int invalidToTest = 50000;
             string noise = "cdefghijk0123456789!@#$%^&*()_+=-[]{};:'\",.<>?/|\\ \t";
@@ -234,7 +224,7 @@ namespace AutomataPilaPalindromos
                 "aba", "bab", "abba", "baab", "aabbaa", "ababbaba",
                 new string('a', 500) + new string('a', 500), // 1000 'a's
                 new string('a', 250) + new string('b', 250) + new string('b', 250) + new string('a', 250), // a^250 b^500 a^250
-                new string('a', 250) + new string('b', 250) + new string('a', 250) + new string('b', 250), // rejected
+                new string('a', 250) + new string('b', 250) + new string('a', 250) + new string('b', 250), // cadena rechazada
             };
 
             foreach (string sp in specialCases)

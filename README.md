@@ -1,16 +1,30 @@
-# Simulador de Autómata de Pila — Palíndromos Pares
+# Teoría de la computación
 
-Proyecto final de la asignatura **Teoría de la Computación** (Agosto – Diciembre 2026).  
-**Universidad Autónoma de Yucatán (UADY)** — Facultad de Matemáticas  
-**Licenciatura en Ingeniería de Software (LIS)**, 3er Semestre.
+Simulador de autómata de pila para palíndromos pares sobre el alfabeto {a, b}.
 
----
+![Traza para abba](capturas/captura_abba.png)
 
-## Descripción
+## Abrir el simulador
 
-El programa simula de forma gráfica e interactiva el funcionamiento de un Autómata de Pila (AP) no determinista diseñado para reconocer el lenguaje de los palíndromos con número par de símbolos sobre el alfabeto $\Sigma = \{a, b\}$:
+Extrae todo el ZIP y abre `SimuladorAutomataPila.exe` en Windows x64. El
+ejecutable lleva incluido el runtime de .NET.
 
-$$L = \{ w w^R \mid w \in \{a, b\}^* \}$$
+Para ejecutar el código en VS Code, abre la carpeta con el archivo
+`SimuladorAutomataPila.csproj` y ejecuta `dotnet run` con el SDK de .NET 10.
+`build.bat` compila el proyecto en modo Release.
+
+## Probar una cadena
+
+1. Escribe una cadena con `a` y `b`.
+2. Selecciona **Iniciar simulación** o usa **Enter** para avanzar un paso.
+   La flecha izquierda retrocede cuando la tabla tiene el foco.
+3. Prueba `abba` para ver la configuración inicial y las transiciones del 1 al 5.
+   Prueba `aba` o `ab` para ver un rechazo.
+
+Las cuatro columnas de la traza son Estado, Por leer, Pila y Transición.
+El primer símbolo que aparece en Pila es el tope. En la interfaz, el símbolo
+`ε` aparece en el diagrama y representa la entrada restante o la pila vacía
+en la traza.
 
 ### Definición formal del autómata
 
@@ -36,71 +50,8 @@ $$[[s, w, \varepsilon]] \vdash^*_M [[f, \varepsilon, \varepsilon]]$$
 
 es decir, se consume toda la entrada, la pila queda vacía y el autómata termina en el estado de aceptación $f$.
 
----
+## Código fuente
 
-## Ejecutable autónomo
-
-En la raíz del repositorio se incluye el archivo **`SimuladorAutomataPila.exe`**, compilado de forma nativa para Windows mediante C# (.NET Framework 4). No requiere instalar compiladores, intérpretes ni librerías externas para ejecutarse.
-
----
-
-## Funcionamiento de la interfaz
-
-![Vista del simulador](capturas/screenshot_midstep.png)
-
-La pantalla está dividida en cuatro bloques principales:
-
-1. **Prepara la cadena:** Campo de entrada para la palabra $w$, botones rápidos para insertar `a`, `b` y `ε`, barra de progreso, selector de velocidad (`Lenta`, `Normal`, `Rápida`), botón `Iniciar simulación` / `Pausar`, `Nueva cadena` y controles `← Anterior` / `Siguiente paso →`.
-2. **Sigue la ejecución:** Tabla dinámica con las columnas `Estado`, `Por leer`, `Pila`, `Transición` (numeradas del 1 al 5) y `Detalle` de la operación realizada, además de una nota descriptiva del paso actual.
-3. **Visualiza el autómata:** Diagrama de estados con `s` (estado de carga) y `f` (estado de aceptación), resaltado en vivo del estado activo y la transición ejecutada.
-4. **Mira la pila:** Representación gráfica de la pila LIFO con indicador de la cima de pila y contador de elementos.
-
-En la parte inferior se muestra el resultado final (**ACEPTADA** o **RECHAZADA**) junto con la descripción instantánea y el motivo del resultado.
-
-### Atajos de teclado
-- `Enter`: Iniciar simulación o avanzar al siguiente paso.
-- `Flecha izquierda (←)`: Retroceder al paso anterior.
-- `Esc` o `X` (fuera del cuadro de texto): Salir del simulador.
-
----
-
-## Estructura del proyecto
-
-```text
-PROYECTOFINAL_TEORIA/
-├── SimuladorAutomataPila.exe   # Ejecutable autónomo para Windows
-├── build.bat                   # Script de compilación con csc.exe
-├── INTEGRANTES.txt             # Lista de integrantes del equipo
-├── LEAME.txt                   # Guía rápida en texto plano
-├── README.md                   # Documentación del proyecto
-├── capturas/                   # Capturas de pantalla de la aplicación
-├── src/
-│   ├── AutomataSimulator.cs    # Lógica del autómata y generación de traza
-│   ├── AutomatonRenderer.cs    # Renderizado GDI+ del diagrama y la pila
-│   ├── MainForm.cs             # Interfaz gráfica y manejo de eventos
-│   └── Program.cs              # Punto de entrada
-└── tests/
-    ├── TestRunner.cs           # Pruebas unitarias básicas
-    └── StressTestOneMillion.cs # Prueba de estrés con más de 1,000,000 de cadenas
-```
-
-### Compilación manual
-
-Para generar nuevamente el ejecutable desde Windows, basta con ejecutar:
-
-```cmd
-build.bat
-```
-
----
-
-## Integrantes del equipo
-
-**3er Semestre — Licenciatura en Ingeniería de Software (LIS)**
-
-- Azul Anelliese Gonzales Cardeña
-- Emilio Arellano
-- Felipe de Jesus Pacheco Cervantes
-- Kevin Enrique Morales Bautista
-
-Información completa en [INTEGRANTES.txt](INTEGRANTES.txt).
+- `MainForm.cs` contiene la ventana, sus controles y el avance de la traza.
+- `AutomataSimulator.cs` genera las configuraciones y determina la aceptación.
+- `AutomatonRenderer.cs` dibuja los estados, las transiciones y la pila.

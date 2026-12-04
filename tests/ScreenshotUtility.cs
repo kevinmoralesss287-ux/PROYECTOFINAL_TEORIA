@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.Drawing.Imaging;
 using System.Windows.Forms;
 
 namespace AutomataPilaPalindromos
@@ -9,60 +10,31 @@ namespace AutomataPilaPalindromos
         [STAThread]
         static void Main()
         {
-            try
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
+
+            using (MainForm form = new MainForm())
             {
-                MainForm form = new MainForm();
-                form.Size = new Size(1240, 820);
                 form.Show();
                 Application.DoEvents();
+                Save(form, "screenshot_initial.png");
 
-                // Save initial
-                Bitmap bmp1 = new Bitmap(form.Width, form.Height);
-                form.DrawToBitmap(bmp1, new Rectangle(0, 0, form.Width, form.Height));
-                bmp1.Save("capturas/screenshot_initial.png", System.Drawing.Imaging.ImageFormat.Png);
-                bmp1.Dispose();
-
-                // Mid-step with items in stack ("abba", step 3 -> stack has "ba")
                 form.SetInput("abba");
-                for (int i = 0; i < 3; i++)
-                {
-                    form.StepForward();
-                    Application.DoEvents();
-                }
-                Bitmap bmpMid = new Bitmap(form.Width, form.Height);
-                form.DrawToBitmap(bmpMid, new Rectangle(0, 0, form.Width, form.Height));
-                bmpMid.Save("capturas/screenshot_midstep.png", System.Drawing.Imaging.ImageFormat.Png);
-                bmpMid.Dispose();
+                for (int i = 0; i < 3; i++) form.StepForward();
+                Save(form, "screenshot_step.png");
 
-                // Finish "abba" (6 steps total, matching slide Page 15)
-                for (int i = 0; i < 3; i++)
-                {
-                    form.StepForward();
-                    Application.DoEvents();
-                }
-                Bitmap bmp2 = new Bitmap(form.Width, form.Height);
-                form.DrawToBitmap(bmp2, new Rectangle(0, 0, form.Width, form.Height));
-                bmp2.Save("capturas/screenshot_simulated.png", System.Drawing.Imaging.ImageFormat.Png);
-                bmp2.Dispose();
-
-                // Rejected "aba"
-                form.SetInput("aba");
-                for (int i = 0; i < 4; i++)
-                {
-                    form.StepForward();
-                    Application.DoEvents();
-                }
-                Bitmap bmp3 = new Bitmap(form.Width, form.Height);
-                form.DrawToBitmap(bmp3, new Rectangle(0, 0, form.Width, form.Height));
-                bmp3.Save("capturas/screenshot_rejected.png", System.Drawing.Imaging.ImageFormat.Png);
-                bmp3.Dispose();
-
-                Console.WriteLine("All screenshots saved successfully!");
-                form.Close();
+                for (int i = 0; i < 4; i++) form.StepForward();
+                Save(form, "screenshot_simulated.png");
             }
-            catch (Exception ex)
+        }
+
+        private static void Save(MainForm form, string fileName)
+        {
+            Application.DoEvents();
+            using (Bitmap image = new Bitmap(form.Width, form.Height))
             {
-                Console.WriteLine("Error: " + ex.Message);
+                form.DrawToBitmap(image, new Rectangle(0, 0, form.Width, form.Height));
+                image.Save(fileName, ImageFormat.Png);
             }
         }
     }

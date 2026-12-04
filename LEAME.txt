@@ -1,73 +1,10 @@
-================================================================================
-SIMULADOR DE AUTÓMATA DE PILA - PALÍNDROMOS PARES EN {a, b}
-PROYECTO FINAL - TEORÍA DE LA COMPUTACIÓN (UADY)
-================================================================================
+TEORÍA DE LA COMPUTACIÓN
 
-1. DESCRIPCIÓN
---------------------------------------------------------------------------------
-Simulación gráfica del Autómata de Pila M = (K, Σ, Γ, Δ, s, F) para reconocer
-palíndromos con número par de símbolos en el alfabeto {a, b}:
-    L = { w w^R | w ∈ {a, b}* }
+Abre SimuladorAutomataPila.exe en Windows x64 después de extraer el ZIP.
+Escribe abba y selecciona Iniciar simulación, o usa Enter para avanzar.
+La flecha izquierda permite retroceder cuando la tabla tiene el foco.
 
-Transiciones del autómata (ω / α / β):
-  1: a / ε -> a   (en s, lee 'a' y la apila)
-  2: b / ε -> b   (en s, lee 'b' y la apila)
-  3: ε / ε -> ε   (transición espontánea de s a f en la mitad de la cadena)
-  4: b / b -> ε   (en f, lee 'b' y desapila 'b')
-  5: a / a -> ε   (en f, lee 'a' y desapila 'a')
+Para ejecutar desde VS Code, abre la carpeta que contiene el archivo .csproj
+y escribe dotnet run en la terminal. Se necesita el SDK de .NET 10.
 
-Criterio de aceptación:
-La cadena es aceptada si [[s, w, ε]] |-*_M [[f, ε, ε]], es decir, se consume
-toda la entrada, la pila queda vacía y el autómata finaliza en el estado 'f'.
-
-
-2. EJECUTABLE AUTÓNOMO
---------------------------------------------------------------------------------
-Archivo: SimuladorAutomataPila.exe (en la raíz de la carpeta).
-Está compilado para Windows (.NET Framework 4) y no requiere instalar ningún
-lenguaje ni dependencia adicional. Basta con hacer doble clic para abrirlo.
-
-
-3. USO DE LA INTERFAZ
---------------------------------------------------------------------------------
-1. Prepara la cadena:
-   Escribe la secuencia de 'a' y 'b' (o usa los botones a, b, ε), elige la
-   velocidad y presiona "Iniciar simulación" o la tecla <Enter> para avanzar
-   paso a paso. También puedes retroceder con "<- Anterior" o la flecha izq.
-
-2. Sigue la ejecución:
-   Muestra la tabla dinámica con las columnas: Estado, Por leer, Pila,
-   Transición (1 a 5) y Detalle.
-
-3. Visualiza el autómata:
-   Muestra el diagrama de estados s y f, resaltando el estado actual y la
-   transición que se acaba de ejecutar.
-
-4. Mira la pila:
-   Muestra el contenido de la pila LIFO con el indicador de cima y la cantidad
-   de elementos apilados.
-
-Al concluir, el banner inferior indica ACEPTADA o RECHAZADA junto con la
-descripción instantánea y la explicación correspondiente.
-Para salir en cualquier momento, presiona <Esc> o 'X'.
-
-
-4. CÓDIGO FUENTE Y COMPILACIÓN
---------------------------------------------------------------------------------
-El código fuente se encuentra en la carpeta "src/":
-- src/AutomataSimulator.cs : Lógica del autómata y generación de pasos.
-- src/AutomatonRenderer.cs : Dibujo del diagrama y de la pila en GDI+.
-- src/MainForm.cs          : Ventana principal y controles.
-- src/Program.cs           : Punto de entrada.
-
-Para recompilar el ejecutable desde consola en Windows, ejecuta:
-    build.bat
-
-
-5. INTEGRANTES DEL EQUIPO (3er Semestre - Lic. en Ingeniería de Software, LIS)
---------------------------------------------------------------------------------
-1. Azul Anelliese Gonzales Cardeña
-2. Emilio Arellano
-3. Felipe de Jesus Pacheco Cervantes
-4. Kevin Enrique Morales Bautista
-================================================================================
+README.md incluye la definición del autómata y la estructura del código.
