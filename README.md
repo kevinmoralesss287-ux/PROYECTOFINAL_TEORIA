@@ -1,112 +1,106 @@
-# Proyecto Final: Simulador de Autómata de Pila (PDA)
-### Palíndromos con número par de símbolos en el alfabeto $\Sigma = \{a, b\}$
+# Simulador de Autómata de Pila — Palíndromos Pares
 
-**Universidad Autónoma de Yucatán (UADY)**  
-**Facultad de Matemáticas**  
-*Licenciatura en Ciencias de la Computación / Licenciatura en Ingeniería de Software / Licenciatura en Ingeniería en Computación*  
-**Materia:** Teoría de la Computación (Agosto – Diciembre 2026)  
+Proyecto final de la asignatura **Teoría de la Computación** (Agosto – Diciembre 2026).  
+**Universidad Autónoma de Yucatán (UADY)** — Facultad de Matemáticas  
+**Licenciatura en Ingeniería de Software (LIS)**, 3er Semestre.
 
 ---
 
-## 📌 Descripción del Proyecto
+## Descripción
 
-El proyecto consiste en una **simulación interactiva y gráfica** del Autómata de Pila (Pushdown Automaton) para el reconocimiento del lenguaje formal:
+El programa simula de forma gráfica e interactiva el funcionamiento de un Autómata de Pila (AP) no determinista diseñado para reconocer el lenguaje de los palíndromos con número par de símbolos sobre el alfabeto $\Sigma = \{a, b\}$:
 
 $$L = \{ w w^R \mid w \in \{a, b\}^* \}$$
 
-correspondiente a todas las palabras del alfabeto $\{a, b\}$ que son palíndromos de **longitud par** ($2n$).
+### Definición formal del autómata
 
-### Definición Formal del Autómata $M$
-$$M = (Q, \Sigma, \Gamma, \delta, s, \varepsilon, F)$$
-- **Estados:** $Q = \{s, f\}$
+Siguiendo la notación vista en clase (Unidad 4: Autómatas de Pila), el autómata está definido por el séxtuplo:
+
+$$M = (K, \Sigma, \Gamma, \Delta, s, F)$$
+
+- **Estados:** $K = \{s, f\}$
 - **Alfabeto de entrada:** $\Sigma = \{a, b\}$
-- **Alfabeto de pila:** $\Gamma = \{a, b\}$
+- **Alfabeto de la pila:** $\Gamma = \{a, b\}$
 - **Estado inicial:** $s$
-- **Estados finales de aceptación:** $F = \{f\}$
-- **Función de transición $\delta$:**
-  1. $\delta(s, a, \varepsilon) = \{(s, a)\}$ *(Lee $a$, no desapila, apila $a$)*
-  2. $\delta(s, b, \varepsilon) = \{(s, b)\}$ *(Lee $b$, no desapila, apila $b$)*
-  3. $\delta(s, \varepsilon, \varepsilon) = \{(f, \varepsilon)\}$ *(Punto medio: transición espontánea a $f$)*
-  4. $\delta(f, b, b) = \{(f, \varepsilon)\}$ *(Lee $b$, coincide con tope $b$, desapila $b$)*
-  5. $\delta(f, a, a) = \{(f, \varepsilon)\}$ *(Lee $a$, coincide con tope $a$, desapila $a$)*
+- **Estados finales:** $F = \{f\}$
+- **Transiciones ($\omega / \alpha / \beta$):**
+  1. `1: a / ε → a` — En `s`, lee `a` y la apila.
+  2. `2: b / ε → b` — En `s`, lee `b` y la apila.
+  3. `3: ε / ε → ε` — Transición espontánea de `s` a `f` en el punto medio.
+  4. `4: b / b → ε` — En `f`, lee `b` y desapila `b`.
+  5. `5: a / a → ε` — En `f`, lee `a` y desapila `a`.
 
-### Criterio de Aceptación
-Una cadena es **aceptada** si y sólo si:
-1. Toda la cadena de entrada es leída en su totalidad (por leer = $\varepsilon$).
-2. La pila queda completamente vacía (pila = $\varepsilon$).
-3. El autómata finaliza en el estado de aceptación $f$.
+Una cadena $w \in \Sigma^*$ es aceptada si y sólo si existe un cálculo tal que:
 
----
+$$[[s, w, \varepsilon]] \vdash^*_M [[f, \varepsilon, \varepsilon]]$$
 
-## 🚀 Archivo Totalmente Ejecutable
-
-Cumpliendo estrictamente con los lineamientos de evaluación:
-> *"La entrega se realizará mediante un archivo comprimido (*.ZIP) conteniendo además del código fuente del programa, un **ARCHIVO TOTALMENTE EJECUTABLE**, es decir, un archivo del programa que se pueda ejecutar sin requerir tener instalado el lenguaje de programación utilizado para su desarrollo..."*
-
-- **Archivo ejecutable:** `SimuladorAutomataPila.exe` (ubicado en la raíz).
-- **Compatibilidad:** Windows 7, 8, 10 y 11.
-- **Instalación requerida:** **Ninguna.** Doble clic directo para abrir y ejecutar.
+es decir, se consume toda la entrada, la pila queda vacía y el autómata termina en el estado de aceptación $f$.
 
 ---
 
-## 🖥️ Características de la Interfaz
+## Ejecutable autónomo
 
-1. **Diagrama Formal del Autómata:**
-   - Renderizado gráfico fiel al diagrama oficial con los estados $s$ y $f$ (doble círculo).
-   - Resaltado en tiempo real del estado activo y de la transición ejecutada.
-2. **Visualizador de la Pila:**
-   - Representación gráfica de los símbolos apilados y puntero al **TOPE** de la pila.
-3. **Tabla Dinámica de Reconocimiento:**
-   - Columnas requeridas: **Estado**, **Por leer** y **Pila**, además de **Paso**, **Transición** y **Acción / Descripción**.
-   - Resaltado y avance interactivo.
-4. **Mensaje de Resultado Prominente:**
-   - **`✔ CADENA ACEPTADA`** en verde brillante con explicación detallada.
-   - **`✖ CADENA RECHAZADA`** en rojo brillante con diagnóstico del fallo (longitud impar, discrepancia de caracteres, símbolos fuera de $\{a, b\}$, etc.).
-5. **Control de Simulación:**
-   - Modo automático con velocidad regulable (`Normal`, `Lenta`, `Rápida`).
-   - Modo **Paso a Paso** con `<Enter>`.
-   - Botones rápidos para ingresar `a`, `b`, `ε`.
-   - Menú de ejemplos precargados válidos e inválidos.
-   - Opción para evaluar una **Nueva Cadena** en cualquier momento.
-   - Opción **Salir** disponible en todo momento (`X` o `Esc`).
+En la raíz del repositorio se incluye el archivo **`SimuladorAutomataPila.exe`**, compilado de forma nativa para Windows mediante C# (.NET Framework 4). No requiere instalar compiladores, intérpretes ni librerías externas para ejecutarse.
 
 ---
 
-## 📁 Estructura del Repositorio
+## Funcionamiento de la interfaz
+
+![Vista del simulador](capturas/screenshot_midstep.png)
+
+La pantalla está dividida en cuatro bloques principales:
+
+1. **Prepara la cadena:** Campo de entrada para la palabra $w$, botones rápidos para insertar `a`, `b` y `ε`, barra de progreso, selector de velocidad (`Lenta`, `Normal`, `Rápida`), botón `Iniciar simulación` / `Pausar`, `Nueva cadena` y controles `← Anterior` / `Siguiente paso →`.
+2. **Sigue la ejecución:** Tabla dinámica con las columnas `Estado`, `Por leer`, `Pila`, `Transición` (numeradas del 1 al 5) y `Detalle` de la operación realizada, además de una nota descriptiva del paso actual.
+3. **Visualiza el autómata:** Diagrama de estados con `s` (estado de carga) y `f` (estado de aceptación), resaltado en vivo del estado activo y la transición ejecutada.
+4. **Mira la pila:** Representación gráfica de la pila LIFO con indicador de la cima de pila y contador de elementos.
+
+En la parte inferior se muestra el resultado final (**ACEPTADA** o **RECHAZADA**) junto con la descripción instantánea y el motivo del resultado.
+
+### Atajos de teclado
+- `Enter`: Iniciar simulación o avanzar al siguiente paso.
+- `Flecha izquierda (←)`: Retroceder al paso anterior.
+- `Esc` o `X` (fuera del cuadro de texto): Salir del simulador.
+
+---
+
+## Estructura del proyecto
 
 ```text
 PROYECTOFINAL_TEORIA/
-├── SimuladorAutomataPila.exe      # Archivo TOTALMENTE EJECUTABLE autónomo
-├── build.bat                      # Script para compilar el código fuente con csc.exe
-├── INTEGRANTES.txt                # Datos de los integrantes del equipo (requerido)
-├── LEAME.txt                      # Guía rápida en texto plano
-├── README.md                      # Documentación completa del proyecto
+├── SimuladorAutomataPila.exe   # Ejecutable autónomo para Windows
+├── build.bat                   # Script de compilación con csc.exe
+├── INTEGRANTES.txt             # Lista de integrantes del equipo
+├── LEAME.txt                   # Guía rápida en texto plano
+├── README.md                   # Documentación del proyecto
+├── capturas/                   # Capturas de pantalla de la aplicación
 ├── src/
-│   ├── AutomataSimulator.cs       # Lógica matemática del autómata de pila
-│   ├── AutomatonRenderer.cs       # Motor gráfico GDI+ para diagrama y pila
-│   ├── MainForm.cs                # Formulario principal, eventos y controles
-│   └── Program.cs                 # Punto de entrada de la aplicación
+│   ├── AutomataSimulator.cs    # Lógica del autómata y generación de traza
+│   ├── AutomatonRenderer.cs    # Renderizado GDI+ del diagrama y la pila
+│   ├── MainForm.cs             # Interfaz gráfica y manejo de eventos
+│   └── Program.cs              # Punto de entrada
 └── tests/
-    └── TestRunner.cs              # Batería de pruebas unitarias automatizadas
+    ├── TestRunner.cs           # Pruebas unitarias básicas
+    └── StressTestOneMillion.cs # Prueba de estrés con más de 1,000,000 de cadenas
 ```
 
----
+### Compilación manual
 
-## 🛠️ Recompilación desde Código Fuente
+Para generar nuevamente el ejecutable desde Windows, basta con ejecutar:
 
-Si se desea recompilar el ejecutable:
 ```cmd
 build.bat
 ```
-El script utiliza el compilador nativo de Windows (`csc.exe`) y produce de nuevo el archivo `SimuladorAutomataPila.exe`.
 
 ---
 
-## 👥 Integrantes del Equipo (3er Semestre — Licenciatura en Ingeniería de Software, LIS)
+## Integrantes del equipo
 
-1. **Azul Anelliese Gonzales Cardeña**
-2. **Emilio Arellano**
-3. **Felipe de Jesus Pacheco Cervantes**
-4. **Kevin Enrique Morales Bautista**
+**3er Semestre — Licenciatura en Ingeniería de Software (LIS)**
 
-Consultar también [`INTEGRANTES.txt`](file:///c:/Users/Kevin/.gemini/antigravity/scratch/PROYECTOFINAL_TEORIA/INTEGRANTES.txt).
+- Azul Anelliese Gonzales Cardeña
+- Emilio Arellano
+- Felipe de Jesus Pacheco Cervantes
+- Kevin Enrique Morales Bautista
+
+Información completa en [INTEGRANTES.txt](INTEGRANTES.txt).
